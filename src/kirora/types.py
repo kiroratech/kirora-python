@@ -51,6 +51,7 @@ __all__ = [
     "CampaignContentPushOverridesIosButton",
     "CampaignContentPushOverridesWeb",
     "CampaignContentPushOverridesWebButton",
+    "CampaignContentSms",
     "CampaignDelivery",
     "CampaignDeliveryInput",
     "CampaignEligibility",
@@ -109,6 +110,11 @@ __all__ = [
     "ContactIdentifierInputByExternalId",
     "ContactListMembership",
     "ContactListMeta",
+    "ContactPredictedValue",
+    "ContactPredictedValueNotEnoughData",
+    "ContactPredictedValuePredicted",
+    "ContactPurchaseCycle",
+    "ContactRecordSource",
     "ContactRfm",
     "ContactSegment",
     "ContactTopic",
@@ -116,6 +122,7 @@ __all__ = [
     "CreateCampaignInput",
     "CreateCampaignInputContent",
     "CreateCampaignInputContentEmail",
+    "CreateCampaignInputContentEmailTranslationsValue",
     "CreateCampaignInputContentPush",
     "CreateCampaignInputContentPushButton",
     "CreateCampaignInputContentPushOverrides",
@@ -125,6 +132,7 @@ __all__ = [
     "CreateCampaignInputContentPushOverridesIosButton",
     "CreateCampaignInputContentPushOverridesWeb",
     "CreateCampaignInputContentPushOverridesWebButton",
+    "CreateCampaignInputContentSms",
     "CreateEmbedSessionInput",
     "CreateListInput",
     "CreateSegmentInput",
@@ -163,6 +171,10 @@ __all__ = [
     "EmailTheme",
     "EmailThemeInput",
     "EmailThreadingInput",
+    "EmailTranslations",
+    "EmailTranslationsValue",
+    "EmailTranslationsValueTemplateSnapshotDesign",
+    "EmailTranslationsValueTemplateSnapshotHtml",
     "EmbedSession",
     "ErrorCode",
     "EventCondition",
@@ -172,10 +184,13 @@ __all__ = [
     "EventConditionInputWhereItem",
     "EventConditionWhereItem",
     "EventContextInput",
+    "EventContextInputApp",
     "EventContextInputCampaign",
     "EventContextInputDevice",
-    "EventContextInputLibrary",
     "EventContextInputPage",
+    "EventContextInputScreen",
+    "EventContextLibraryInput",
+    "EventContextOsInput",
     "FieldError",
     "FooterBlock",
     "FooterBlockInput",
@@ -229,18 +244,20 @@ __all__ = [
     "MenuBlockInputLink",
     "MenuBlockLink",
     "MergeContactInput",
+    "MessageBounce",
+    "MessageCopy",
     "MessageLimitUse",
     "MessageLimitUseInput",
     "MessageStatus",
     "Money",
     "OutboundMessage",
-    "OutboundMessageBounce",
     "OutboundMessageCampaign",
     "OutboundMessageContact",
     "OutboundMessageFailure",
     "OutboundMessageJourney",
     "OutboundMessageSkip",
     "OutboundMessageTemplate",
+    "OutboundSms",
     "Pagination",
     "ProductBlock",
     "ProductBlockInput",
@@ -248,6 +265,10 @@ __all__ = [
     "PushEligibility",
     "PushEligibilityExcluded",
     "PushInstallation",
+    "PushTranslations",
+    "PushTranslationsInput",
+    "PushTranslationsInputValue",
+    "PushTranslationsValue",
     "QuoteBlock",
     "QuoteBlockInput",
     "RegisterPushInstallationInput",
@@ -301,6 +322,14 @@ __all__ = [
     "SetContactTopicInput",
     "SharedBlockReference",
     "SharedBlockReferenceInput",
+    "SmsBlocker",
+    "SmsCampaignEstimate",
+    "SmsCampaignEstimateConnection",
+    "SmsEligibility",
+    "SmsEligibilityExcluded",
+    "SmsProviderBalance",
+    "SmsProviderBalanceByAmount",
+    "SmsProviderBalanceByUnavailable",
     "SocialBlock",
     "SocialBlockInput",
     "SocialBlockInputLink",
@@ -341,14 +370,19 @@ __all__ = [
     "TransactionalRecipientInputByContactId",
     "TransactionalRecipientInputByEmail",
     "TransactionalRecipientInputByExternalId",
+    "TransactionalRecipientInputByPhone",
     "TransactionalSendResult",
     "TransactionalSkippedChannel",
+    "TransactionalSkippedCopy",
+    "TransactionalSmsContentInput",
     "TriggerCampaignInput",
     "TriggeredCampaign",
     "UpdateContactInput",
     "UpdateListInput",
     "UpdateSegmentInput",
     "UpdateWorkspaceInput",
+    "VersionComparison",
+    "VersionComparisonInput",
     "VideoBlock",
     "VideoBlockInput",
     "Workspace",
@@ -361,16 +395,16 @@ class AbTestSettingsInput(TypedDict, total=False):
     testPercent: Required[int]
     """The share of the audience, in percent, the versions go to, split evenly between them. The rest get the winner."""
     winnerBy: NotRequired[Literal["clicks", "opens", "conversions"]]
-    """How the winner is picked: the version with the highest click or open rate over its delivered messages (as the campaign's own rates; over sent until any version has a delivery), or the highest share of its sent messages that reached the campaign's conversion goal (`conversionGoalId`). Opens overcount: machine opens (Apple Mail Privacy Protection, Gmail's prefetch, mail scanners) count unread email as opened. A push test is decided by clicks (a tap the app reports with a link to follow, so the push needs an `actionUrl`) or conversions, not opens. A tie goes to the lower version."""
+    """How the winner is picked."""
     conversionGoalId: NotRequired[str]
     """The campaign's conversion goal that decides; required when `winnerBy` is `conversions`."""
     decideAfter: Required[Optional[DurationInput]]
-    """How long after the test went out to pick the winner and send it to the rest, from 1 to 72 hours; `null` to pick it by hand."""
+    """How long after the test went out to pick the winner and send it to the rest."""
 
 
 class AbTestSettingsInputVersion(TypedDict, total=False):
     email: NotRequired[AbTestSettingsInputVersionEmail]
-    """Subject, preview text, sender and design; any left out are version 1's. A subject test sets only `subject`. `from` may change the sender's name, not the address."""
+    """Subject, preview text, sender and design; any left out are version 1's."""
     push: NotRequired[AbTestSettingsInputVersionPush]
     """On a push campaign: the title, body and image; any left out are version 1's."""
 
@@ -385,7 +419,7 @@ AbTestSettingsInputVersionEmail = TypedDict(
     },
     total=False,
 )
-"""Subject, preview text, sender and design; any left out are version 1's. A subject test sets only `subject`. `from` may change the sender's name, not the address."""
+"""Subject, preview text, sender and design; any left out are version 1's."""
 
 
 class AbTestSettingsInputVersionPush(TypedDict, total=False):
@@ -404,13 +438,13 @@ class ActivityCondition(TypedDict, total=False):
     """Message activity"""
 
     type: Required[Literal["activity"]]
-    activity: Required[Literal["sent", "notSent", "opened", "clicked", "notOpened", "notClicked", "bounced"]]
-    """`notOpened` and `notClicked`: sent, and not opened or clicked. Opens include machine opens (see `openedByMachine`)."""
+    activity: Required[Literal["sent", "notSent", "opened", "clicked", "notOpened", "notClicked", "bounced", "replied"]]
+    """What the contact did with the message: `notOpened` and `notClicked` mean sent, and not opened or clicked."""
     count: NotRequired[ActivityConditionCount]
     """How many messages had this activity; defaults to at least one. Not with `notSent`."""
     link: NotRequired[str]
     """With `clicked` or `notClicked`: only clicks on a link whose address contains this text, ignoring case."""
-    channel: NotRequired[Literal["email", "push"]]
+    channel: NotRequired[Literal["email", "push", "sms"]]
     """Only messages on this channel (opened a push, not an email); any when left out."""
     campaignId: NotRequired[str]
     """Only messages of this campaign."""
@@ -418,8 +452,8 @@ class ActivityCondition(TypedDict, total=False):
     """Only messages of campaigns or journeys carrying this tag, as they are tagged when the rule is evaluated."""
     journeyStepId: NotRequired[str]
     """Inside a journey only: the message sent by the step with this id in the contact's current enrollment. Matches nobody outside a journey."""
-    withinDays: NotRequired[int]
-    """Only activity from the last `withinDays` days. For `notOpened` and `notClicked` it is a waiting time instead: only messages sent at least this many days ago count, so each has had that long to be opened or clicked."""
+    within: NotRequired[Duration]
+    """Only activity from the last `within`."""
 
 
 class ActivityConditionCount(TypedDict, total=False):
@@ -435,13 +469,13 @@ class ActivityConditionInput(TypedDict, total=False):
     """Message activity"""
 
     type: Required[Literal["activity"]]
-    activity: Required[Literal["sent", "notSent", "opened", "clicked", "notOpened", "notClicked", "bounced"]]
-    """`notOpened` and `notClicked`: sent, and not opened or clicked. Opens include machine opens (see `openedByMachine`)."""
+    activity: Required[Literal["sent", "notSent", "opened", "clicked", "notOpened", "notClicked", "bounced", "replied"]]
+    """What the contact did with the message: `notOpened` and `notClicked` mean sent, and not opened or clicked."""
     count: NotRequired[ActivityConditionInputCount]
     """How many messages had this activity; defaults to at least one. Not with `notSent`."""
     link: NotRequired[str]
     """With `clicked` or `notClicked`: only clicks on a link whose address contains this text, ignoring case."""
-    channel: NotRequired[Literal["email", "push"]]
+    channel: NotRequired[Literal["email", "push", "sms"]]
     """Only messages on this channel (opened a push, not an email); any when left out."""
     campaignId: NotRequired[str]
     """Only messages of this campaign."""
@@ -449,8 +483,8 @@ class ActivityConditionInput(TypedDict, total=False):
     """Only messages of campaigns or journeys carrying this tag, as they are tagged when the rule is evaluated."""
     journeyStepId: NotRequired[str]
     """Inside a journey only: the message sent by the step with this id in the contact's current enrollment. Matches nobody outside a journey."""
-    withinDays: NotRequired[int]
-    """Only activity from the last `withinDays` days. For `notOpened` and `notClicked` it is a waiting time instead: only messages sent at least this many days ago count, so each has had that long to be opened or clicked."""
+    within: NotRequired[DurationInput]
+    """Only activity from the last `within`."""
 
 
 class ActivityConditionInputCount(TypedDict, total=False):
@@ -462,8 +496,10 @@ class ActivityConditionInputCount(TypedDict, total=False):
 
 
 class AddSuppressionsInput(TypedDict, total=False):
-    emails: Required[list[str]]
+    emails: NotRequired[list[str]]
     """Email addresses to block, up to 10,000; trimmed and lowercased."""
+    phones: NotRequired[list[str]]
+    """Phones to block from SMS, up to 10,000, in E.164; trimmed."""
 
 
 class AddedListContacts(TypedDict, total=False):
@@ -475,11 +511,11 @@ class AddedListContacts(TypedDict, total=False):
 
 class AddedSuppressions(TypedDict, total=False):
     addedCount: Required[int]
-    """Newly blocked addresses."""
+    """Newly blocked addresses and phones."""
     alreadySuppressedCount: Required[int]
     """Already blocked, for any reason; their reason is left as it was."""
     invalid: Required[list[str]]
-    """Entries that are not an email address, exactly as sent."""
+    """Entries that are not an email address (in `emails`) or an E.164 phone (in `phones`), exactly as sent."""
 
 
 class ApiCaller(TypedDict, total=False):
@@ -496,9 +532,9 @@ class ApiCallerApiKey(TypedDict, total=False):
     name: Required[str]
     kind: Required[Literal["integration", "agent", "partner"]]
     """`agent` keys cannot send; see the agents guide."""
-    source: Required[Optional[Literal["zapier", "make", "n8n", "segment", "http_api"]]]
+    source: Required[Optional[Literal["zapier", "n8n", "segment", "posthog"]]]
     """The integration the key was made for, if any."""
-    scopes: Required[list[Literal["campaigns:read", "campaigns:send", "campaigns:write", "contacts:read", "contacts:write", "contacts:delete", "conversion-goals:read", "conversion-goals:write", "domains:read", "domains:write", "events:write", "events:delete", "forms:read", "forms:write", "lists:read", "lists:write", "journeys:activate", "journeys:read", "journeys:write", "reports:read", "segments:read", "segments:write", "tags:read", "tags:write", "templates:read", "templates:write", "transactional:send", "attributes:read", "attributes:write", "events:read", "messages:read", "suppressions:read", "suppressions:write", "topics:read", "topics:write", "push:read", "workspaces:manage", "embed:write", "webhooks:read", "webhooks:write"]]]
+    scopes: Required[list[Literal["campaigns:read", "campaigns:send", "campaigns:write", "contacts:read", "contacts:write", "contacts:delete", "conversion-goals:read", "conversion-goals:write", "domains:read", "domains:write", "events:write", "events:delete", "forms:read", "forms:write", "lists:read", "lists:write", "journeys:activate", "journeys:read", "journeys:write", "reports:read", "segments:read", "segments:write", "tags:read", "tags:write", "templates:read", "templates:write", "transactional:send", "attributes:read", "attributes:write", "events:read", "messages:read", "suppressions:read", "suppressions:write", "topics:read", "topics:write", "push:read", "sms:read", "workspaces:manage", "embed:write", "webhooks:read", "webhooks:write"]]]
     """What the key may do."""
 
 
@@ -517,9 +553,9 @@ class AttributeCondition(TypedDict, total=False):
     field: Required[str]
     """`attributes.<key>`, e.g. `attributes.plan`."""
     operator: Required[Literal["equals", "notEquals", "contains", "notContains", "startsWith", "exists", "notExists", "before", "after", "gt", "gte", "lt", "lte", "in", "withinLastDays", "moreThanDaysAgo", "inNextDays", "anniversaryInNextDays", "anniversaryThisMonth"]]
-    """How to compare. Text comparisons (`equals`, `notEquals`, `contains`, `notContains`, `startsWith`, `in`) ignore case and accents ("jose" matches "José"). `notEquals` and `notContains` also match contacts without the value. Date operators (`before`, `after`, `withinLastDays`, `moreThanDaysAgo`) compare as dates and times in UTC: a stored ISO-8601 date is the start of that day, `before` means earlier than the given day and `after` later than it, and a value that is not an ISO-8601 date or date and time never matches. `inNextDays` is a date from today to that many days ahead. `anniversaryInNextDays` (0 = today) and `anniversaryThisMonth` ignore the year, so they suit birthdays, and also read a yearless `--MM-DD`; a 29 February counts on 28 February in other years. Days are UTC days; these three are for attributes and dates, not contact fields."""
+    """How to compare the contact's value."""
     value: NotRequired[str]
-    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`. Equality compares the stored value as text, so a stored 5 matches `"5"`. An ISO date for `before` and `after`; a number for `gt`, `gte`, `lt` and `lte`; a whole number of days (1 to 3650) for `withinLastDays`, `moreThanDaysAgo` and `inNextDays`, and 0 to 365 for `anniversaryInNextDays`. Omit for `in`, `exists`, `notExists` and `anniversaryThisMonth`."""
+    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`."""
     values: NotRequired[list[str]]
     """For `in` only: up to 100 values, each as text, any of which matches."""
 
@@ -532,9 +568,9 @@ class AttributeConditionInput(TypedDict, total=False):
     field: Required[str]
     """`attributes.<key>`, e.g. `attributes.plan`."""
     operator: Required[Literal["equals", "notEquals", "contains", "notContains", "startsWith", "exists", "notExists", "before", "after", "gt", "gte", "lt", "lte", "in", "withinLastDays", "moreThanDaysAgo", "inNextDays", "anniversaryInNextDays", "anniversaryThisMonth"]]
-    """How to compare. Text comparisons (`equals`, `notEquals`, `contains`, `notContains`, `startsWith`, `in`) ignore case and accents ("jose" matches "José"). `notEquals` and `notContains` also match contacts without the value. Date operators (`before`, `after`, `withinLastDays`, `moreThanDaysAgo`) compare as dates and times in UTC: a stored ISO-8601 date is the start of that day, `before` means earlier than the given day and `after` later than it, and a value that is not an ISO-8601 date or date and time never matches. `inNextDays` is a date from today to that many days ahead. `anniversaryInNextDays` (0 = today) and `anniversaryThisMonth` ignore the year, so they suit birthdays, and also read a yearless `--MM-DD`; a 29 February counts on 28 February in other years. Days are UTC days; these three are for attributes and dates, not contact fields."""
+    """How to compare the contact's value."""
     value: NotRequired[str]
-    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`. Equality compares the stored value as text, so a stored 5 matches `"5"`. An ISO date for `before` and `after`; a number for `gt`, `gte`, `lt` and `lte`; a whole number of days (1 to 3650) for `withinLastDays`, `moreThanDaysAgo` and `inNextDays`, and 0 to 365 for `anniversaryInNextDays`. Omit for `in`, `exists`, `notExists` and `anniversaryThisMonth`."""
+    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`."""
     values: NotRequired[list[str]]
     """For `in` only: up to 100 values, each as text, any of which matches."""
 
@@ -549,9 +585,9 @@ class BoxedBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
@@ -567,9 +603,9 @@ class BoxedBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
@@ -585,11 +621,12 @@ class ButtonBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     fullWidth: NotRequired[bool]
@@ -609,11 +646,12 @@ class ButtonBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     fullWidth: NotRequired[bool]
@@ -635,7 +673,7 @@ class Campaign(TypedDict, total=False):
     segmentId: Required[Optional[str]]
     """The segment it goes to, if any."""
     audienceName: Required[Optional[str]]
-    """The names of the lists or the segment it went to, once one of them has been deleted (the list leaves `listIds`, or `segmentId` becomes `null`). Only a sent or cancelled campaign can lose its audience this way."""
+    """The names of the lists or the segment it went to, once one of them has been deleted."""
     audienceRules: Required[Optional[SegmentRules]]
     """Inline rules choosing the audience, if any. At most one audience is set."""
     exclusions: Required[Optional[CampaignExclusions]]
@@ -649,17 +687,17 @@ class Campaign(TypedDict, total=False):
     abTest: Required[Optional[CampaignAbTest]]
     """Its A/B test, if it has one; `null` sends one version to everyone."""
     status: Required[CampaignStatus]
-    """Where the campaign is in its lifecycle. `testing`: an A/B test went out and the rest of the audience waits for the winner. `sent`: every message was created and queued; it says nothing about delivery, which `GET /v1/campaigns/{id}/metrics` reports (some may still be queued, skipped or failed)."""
+    """Where the campaign is in its lifecycle."""
     schedule: Required[Optional[CampaignSchedule]]
-    """When it sends: `fixed`, everyone at one instant, or `local_time`, each contact at a time on their own clock. Set while it is `scheduled`; a local-time schedule stays set once sending starts, since each contact's time still decides when theirs goes. `null` otherwise."""
+    """When it sends: `fixed`, everyone at one instant, or `local_time`, each contact at a time on their own clock."""
     sentAt: Required[Optional[str]]
     """When sending started; set from `sending` on (testing, sent, cancelled), `null` before. A local-time campaign starts in the earliest timezone."""
     delivery: Required[CampaignDelivery]
     """How fast it goes out, and until when; frozen with its content at send."""
     pendingAgentReview: Required[bool]
-    """An agent key authored or edited it and it is still a draft, so it waits in the agent review queue: sending needs a person's approval."""
+    """Whether it waits in the agent review queue, because an agent key wrote or edited it."""
     sendApprovalRequest: Required[Optional[CampaignSendApprovalRequest]]
-    """The latest request, from a member in the dashboard, that an admin send it while the workspace keeps sending to admins; kept after it sends, cleared by any edit before then."""
+    """The latest request, from a member in the dashboard, that an admin send it."""
     archivedAt: Required[Optional[str]]
     """When it was archived; archived campaigns are left out of the list by default."""
     tags: Required[list[str]]
@@ -676,11 +714,11 @@ class CampaignAbTest(TypedDict, total=False):
     testPercent: Required[int]
     """The share of the audience, in percent, the versions go to, split evenly between them. The rest get the winner."""
     winnerBy: Required[Literal["clicks", "opens", "conversions"]]
-    """How the winner is picked: the version with the highest click or open rate over its delivered messages (as the campaign's own rates; over sent until any version has a delivery), or the highest share of its sent messages that reached the campaign's conversion goal (`conversionGoalId`). Opens overcount: machine opens (Apple Mail Privacy Protection, Gmail's prefetch, mail scanners) count unread email as opened. A push test is decided by clicks (a tap the app reports with a link to follow, so the push needs an `actionUrl`) or conversions, not opens. A tie goes to the lower version."""
+    """How the winner is picked."""
     conversionGoalId: Required[Optional[str]]
     """The conversion goal that decides, when `winnerBy` is `conversions`."""
     decideAfter: Required[Optional[Duration]]
-    """How long after the test went out to pick the winner and send it to the rest, from 1 to 72 hours; `null` to pick it by hand."""
+    """How long after the test went out to pick the winner and send it to the rest."""
     winner: Required[Optional[int]]
     """The winning version, once picked."""
     testSentAt: Required[Optional[str]]
@@ -706,6 +744,7 @@ CampaignAbTestVersionEmail = TypedDict(
         "from": NotRequired[str],
         "replyTo": NotRequired[str],
         "templateSnapshot": NotRequired[Union["CampaignAbTestVersionEmailTemplateSnapshotDesign", "CampaignAbTestVersionEmailTemplateSnapshotHtml"]],
+        "translations": NotRequired["EmailTranslations"],
     },
     total=False,
 )
@@ -717,7 +756,7 @@ class CampaignAbTestVersionEmailTemplateSnapshotDesign(TypedDict, total=False):
     kind: NotRequired[Literal["design"]]
     schemaVersion: Required[int]
     blocks: Required[list[EmailBlock]]
-    """The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."""
+    """The blocks, rendered top to bottom: at most 200 across the tree and five levels."""
     theme: Required[EmailTheme]
     language: NotRequired[str]
     """The language the email is written in, as a BCP 47 tag ("en", "fr-BE", "ar"). It sets the HTML `lang` and the reading direction: Arabic, Hebrew, Persian, Urdu and other right-to-left languages render right to left. Defaults to "en"."""
@@ -758,6 +797,8 @@ class CampaignContent(TypedDict, total=False):
     """The email fields and design; any may be missing on a draft."""
     push: NotRequired[CampaignContentPush]
     """The notification content."""
+    sms: NotRequired[CampaignContentSms]
+    """The text message."""
 
 
 CampaignContentEmail = TypedDict(
@@ -770,6 +811,7 @@ CampaignContentEmail = TypedDict(
         "from": NotRequired[str],
         "replyTo": NotRequired[str],
         "templateSnapshot": NotRequired[Union["CampaignContentEmailTemplateSnapshotDesign", "CampaignContentEmailTemplateSnapshotHtml"]],
+        "translations": NotRequired["EmailTranslations"],
     },
     total=False,
 )
@@ -781,7 +823,7 @@ class CampaignContentEmailTemplateSnapshotDesign(TypedDict, total=False):
     kind: NotRequired[Literal["design"]]
     schemaVersion: Required[int]
     blocks: Required[list[EmailBlock]]
-    """The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."""
+    """The blocks, rendered top to bottom: at most 200 across the tree and five levels."""
     theme: Required[EmailTheme]
     language: NotRequired[str]
     """The language the email is written in, as a BCP 47 tag ("en", "fr-BE", "ar"). It sets the HTML `lang` and the reading direction: Arabic, Hebrew, Persian, Urdu and other right-to-left languages render right to left. Defaults to "en"."""
@@ -813,7 +855,7 @@ class CampaignContentPush(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CampaignContentPushButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -823,9 +865,11 @@ class CampaignContentPush(TypedDict, total=False):
     ttl: NotRequired[DurationOrZero]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
+    translations: NotRequired[PushTranslations]
+    """The title and body in other languages, keyed by language tag."""
     overrides: NotRequired[CampaignContentPushOverrides]
-    """Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS."""
+    """Fields that differ on one platform, each replacing the shared one there."""
     pushProjectId: NotRequired[str]
     """The push project it goes out through. Needed to send."""
 
@@ -838,7 +882,7 @@ class CampaignContentPushButton(TypedDict, total=False):
 
 
 class CampaignContentPushOverrides(TypedDict, total=False):
-    """Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS."""
+    """Fields that differ on one platform, each replacing the shared one there."""
 
     ios: NotRequired[CampaignContentPushOverridesIos]
     """Replaces shared fields on iOS."""
@@ -863,7 +907,7 @@ class CampaignContentPushOverridesAndroid(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CampaignContentPushOverridesAndroidButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -873,9 +917,9 @@ class CampaignContentPushOverridesAndroid(TypedDict, total=False):
     ttl: NotRequired[DurationOrZero]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
     channelId: NotRequired[str]
-    """The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders."""
+    """The Android notification channel to post in."""
 
 
 class CampaignContentPushOverridesAndroidButton(TypedDict, total=False):
@@ -900,7 +944,7 @@ class CampaignContentPushOverridesIos(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CampaignContentPushOverridesIosButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -910,7 +954,7 @@ class CampaignContentPushOverridesIos(TypedDict, total=False):
     ttl: NotRequired[DurationOrZero]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
     interruptionLevel: NotRequired[Literal["passive", "active", "time-sensitive"]]
     """How iOS presents it: `passive` arrives silently, `time-sensitive` can break through Focus when the user allows it, and needs the app's Time Sensitive Notifications capability."""
     threadId: NotRequired[str]
@@ -940,7 +984,7 @@ class CampaignContentPushOverridesWeb(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CampaignContentPushOverridesWebButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -950,7 +994,7 @@ class CampaignContentPushOverridesWeb(TypedDict, total=False):
     ttl: NotRequired[DurationOrZero]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
 
 
 class CampaignContentPushOverridesWebButton(TypedDict, total=False):
@@ -960,18 +1004,33 @@ class CampaignContentPushOverridesWebButton(TypedDict, total=False):
     """The HTTPS page the button opens."""
 
 
+class CampaignContentSms(TypedDict, total=False):
+    """The text message."""
+
+    senderId: NotRequired[str]
+    """The SMS sender, or sender group, to send from (`GET /sms-senders`, `GET /sms-sender-groups`)."""
+    body: NotRequired[str]
+    """The text, with the same `{{ … }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."""
+    optOutText: NotRequired[str]
+    """The opt-out text appended after the body and counted in its length."""
+    sendingHours: NotRequired[Literal["workspace", "always", "never"]]
+    """Whether this SMS waits for each recipient's sending hours."""
+    includeBrandName: NotRequired[bool]
+    """Whether a message from a number starts with the brand's name and a colon."""
+
+
 class CampaignDelivery(TypedDict, total=False):
     rateLimit: Required[Optional[CampaignRateLimit]]
-    """How fast it goes out; `null` as fast as the plan allows. The plan's own send rate still applies, so a campaign can only slow a send down."""
+    """How fast it goes out; `null` as fast as the plan allows."""
     expiresAfter: Required[Optional[Duration]]
-    """From when sending starts, from 1 to 720 hours: recipients not yet sent when it passes are skipped with reason `expired`. A rate-limited send always expires, after 720 hours unless set. With an A/B test it must outlast `abTest.decideAfter`. `null`: no expiry."""
+    """From when sending starts, from 1 to 720 hours: recipients not yet sent when it passes are skipped with reason `expired`."""
 
 
 class CampaignDeliveryInput(TypedDict, total=False):
     rateLimit: Required[Optional[CampaignRateLimitInput]]
-    """How fast it goes out; `null` as fast as the plan allows. The plan's own send rate still applies, so a campaign can only slow a send down."""
+    """How fast it goes out; `null` as fast as the plan allows."""
     expiresAfter: Required[Optional[DurationInput]]
-    """From when sending starts, from 1 to 720 hours: recipients not yet sent when it passes are skipped with reason `expired`. A rate-limited send always expires, after 720 hours unless set. With an A/B test it must outlast `abTest.decideAfter`. `null`: no expiry."""
+    """From when sending starts, from 1 to 720 hours: recipients not yet sent when it passes are skipped with reason `expired`."""
 
 
 class CampaignEligibility(TypedDict, total=False):
@@ -985,22 +1044,22 @@ class CampaignEligibility(TypedDict, total=False):
     excludedByExclusions: Required[int]
     """Contacts in the campaign's list or segment left out because they are in one of its `exclusions`."""
     blockers: Required[list[CampaignBlocker]]
-    """What stops the campaign as a whole: each missing field outside a channel's content is a `draft_incomplete` with its `field`, exactly as sending would refuse it."""
-    channels: Required[list[Union[EmailEligibility, PushEligibility]]]
+    """What stops the campaign as a whole."""
+    channels: Required[list[Union[EmailEligibility, PushEligibility, SmsEligibility]]]
     """One entry per selected channel."""
     contentWarnings: Required[list[CampaignEligibilityContentWarning]]
-    """Cautions about the email's own content that never block it: `mostly_images` (under 250 characters of text beside images), `link_shortener`, `mismatched_link_text` (a link's text shows another domain), `shouting_subject` (mostly capitals or `!!`), `heavy_images` (uploaded images over 1 MB, or more than 15 images). There is no spam score: placement depends mostly on the sender's reputation."""
+    """Cautions about the email's own content that never block it."""
     abTestSplit: Required[Optional[CampaignEligibilityAbTestSplit]]
-    """The A/B test's expected split of the eligible recipients of the tested channel; `null` without a test. A version that reaches nobody scores 0, a tie goes to the lowest version, and the winner is sent to the rest even when the test reached nobody (version 1 then)."""
+    """The A/B test's expected split of the eligible recipients of the tested channel; `null` without a test."""
     abTestWarnings: Required[list[Literal["empty_versions", "small_versions", "opens_measure"]]]
-    """Cautions about the A/B test that do not stop it: `empty_versions`, under one eligible recipient expected per version, so a version will likely reach nobody (always returned with `small_versions`, which it implies: show the stronger one); `small_versions`, fewer than 1,000 eligible recipients per version, too few for a reliable winner; `opens_measure`, opens decide, and machine opens (Apple Mail Privacy Protection, Gmail's prefetch, mail scanners) count unread email as opened."""
+    """Cautions about the A/B test that do not stop it."""
 
 
 class CampaignEligibilityAbTestSplit(TypedDict, total=False):
-    """The A/B test's expected split of the eligible recipients of the tested channel; `null` without a test. A version that reaches nobody scores 0, a tie goes to the lowest version, and the winner is sent to the rest even when the test reached nobody (version 1 then)."""
+    """The A/B test's expected split of the eligible recipients of the tested channel; `null` without a test."""
 
     expectedPerVersion: Required[float]
-    """Eligible recipients each version is expected to reach in the test: the test share split evenly. Each contact is drawn on its own, so the real count varies around it, and a version can reach nobody: likely under 1, possible at a few."""
+    """Eligible recipients each version is expected to reach in the test: the test share split evenly."""
     expectedRest: Required[float]
     """Eligible recipients expected to wait for the winner: an expectation, like `expectedPerVersion`, drawn the same way."""
 
@@ -1037,7 +1096,7 @@ class CampaignListItem(TypedDict, total=False):
     segmentId: Required[Optional[str]]
     """The segment it goes to, if any."""
     audienceName: Required[Optional[str]]
-    """The names of the lists or the segment it went to, once one of them has been deleted (the list leaves `listIds`, or `segmentId` becomes `null`). Only a sent or cancelled campaign can lose its audience this way."""
+    """The names of the lists or the segment it went to, once one of them has been deleted."""
     audienceRules: Required[Optional[SegmentRules]]
     """Inline rules choosing the audience, if any. At most one audience is set."""
     exclusions: Required[Optional[CampaignExclusions]]
@@ -1045,15 +1104,15 @@ class CampaignListItem(TypedDict, total=False):
     topicId: Required[Optional[str]]
     """Sends only to contacts the topic reaches; `null` sends to everyone with consent."""
     status: Required[CampaignStatus]
-    """Where the campaign is in its lifecycle. `testing`: an A/B test went out and the rest of the audience waits for the winner. `sent`: every message was created and queued; it says nothing about delivery, which `GET /v1/campaigns/{id}/metrics` reports (some may still be queued, skipped or failed)."""
+    """Where the campaign is in its lifecycle."""
     schedule: Required[Optional[CampaignSchedule]]
-    """When it sends: `fixed`, everyone at one instant, or `local_time`, each contact at a time on their own clock. Set while it is `scheduled`; a local-time schedule stays set once sending starts, since each contact's time still decides when theirs goes. `null` otherwise."""
+    """When it sends: `fixed`, everyone at one instant, or `local_time`, each contact at a time on their own clock."""
     sentAt: Required[Optional[str]]
     """When sending started; set from `sending` on (testing, sent, cancelled), `null` before. A local-time campaign starts in the earliest timezone."""
     pendingAgentReview: Required[bool]
-    """An agent key authored or edited it and it is still a draft, so it waits in the agent review queue: sending needs a person's approval."""
+    """Whether it waits in the agent review queue, because an agent key wrote or edited it."""
     sendApprovalRequest: Required[Optional[CampaignListItemSendApprovalRequest]]
-    """The latest request, from a member in the dashboard, that an admin send it while the workspace keeps sending to admins; kept after it sends, cleared by any edit before then."""
+    """The latest request, from a member in the dashboard, that an admin send it."""
     archivedAt: Required[Optional[str]]
     """When it was archived; archived campaigns are left out of the list by default."""
     tags: Required[list[str]]
@@ -1063,7 +1122,7 @@ class CampaignListItem(TypedDict, total=False):
 
 
 class CampaignListItemSendApprovalRequest(TypedDict, total=False):
-    """The latest request, from a member in the dashboard, that an admin send it while the workspace keeps sending to admins; kept after it sends, cleared by any edit before then."""
+    """The latest request, from a member in the dashboard, that an admin send it."""
 
     userId: Required[str]
     """The member who asked."""
@@ -1136,17 +1195,17 @@ class CampaignScheduleLocalTime(TypedDict, total=False):
 
     type: Required[Literal["local_time"]]
     localDateTime: Required[str]
-    """The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock. It may already have passed in some timezones, not in all."""
+    """The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock."""
     timezoneIfUnknown: Required[Optional[str]]
     """The IANA timezone for contacts without one; `null`: the workspace's."""
     ifTimeHasPassed: Required[Literal["send_now", "skip", "next_day"]]
-    """Where the time has already gone when it is scheduled: `send_now` sends there at once, `next_day` at the same time the next day, and `skip` leaves those contacts out (skipped with `local_time_passed`)."""
+    """What happens to contacts whose scheduled time has already gone."""
     startsAt: Required[str]
     """When sending starts: the earliest timezone reaching `localDateTime`."""
 
 
 class CampaignSendApprovalRequest(TypedDict, total=False):
-    """The latest request, from a member in the dashboard, that an admin send it while the workspace keeps sending to admins; kept after it sends, cleared by any edit before then."""
+    """The latest request, from a member in the dashboard, that an admin send it."""
 
     userId: Required[str]
     """The member who asked."""
@@ -1175,10 +1234,10 @@ class CampaignUtmInput(TypedDict, total=False):
     term: NotRequired[str]
 
 
-Channel = Literal["email", "push"]
+Channel = Literal["email", "push", "sms"]
 
 
-ChannelInput = Literal["email", "push"]
+ChannelInput = Literal["email", "push", "sms"]
 
 
 @final
@@ -1191,11 +1250,11 @@ class Columns3Block(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     widths: NotRequired[list[int]]
-    """Each column's share of the row in percent, left to right, one per column and adding up to 100, such as [33, 67]. Omit for equal columns."""
+    """Each column's share of the row in percent, adding up to 100, such as [33, 67]."""
     valign: NotRequired[Literal["top", "middle", "bottom"]]
     """Where shorter columns sit against the tallest one."""
     stackOnMobile: NotRequired[bool]
@@ -1214,11 +1273,11 @@ class Columns3BlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     widths: NotRequired[list[int]]
-    """Each column's share of the row in percent, left to right, one per column and adding up to 100, such as [33, 67]. Omit for equal columns."""
+    """Each column's share of the row in percent, adding up to 100, such as [33, 67]."""
     valign: NotRequired[Literal["top", "middle", "bottom"]]
     """Where shorter columns sit against the tallest one."""
     stackOnMobile: NotRequired[bool]
@@ -1237,11 +1296,11 @@ class ColumnsBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     widths: NotRequired[list[int]]
-    """Each column's share of the row in percent, left to right, one per column and adding up to 100, such as [33, 67]. Omit for equal columns."""
+    """Each column's share of the row in percent, adding up to 100, such as [33, 67]."""
     valign: NotRequired[Literal["top", "middle", "bottom"]]
     """Where shorter columns sit against the tallest one."""
     stackOnMobile: NotRequired[bool]
@@ -1260,11 +1319,11 @@ class ColumnsBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     widths: NotRequired[list[int]]
-    """Each column's share of the row in percent, left to right, one per column and adding up to 100, such as [33, 67]. Omit for equal columns."""
+    """Each column's share of the row in percent, adding up to 100, such as [33, 67]."""
     valign: NotRequired[Literal["top", "middle", "bottom"]]
     """Where shorter columns sit against the tallest one."""
     stackOnMobile: NotRequired[bool]
@@ -1300,7 +1359,10 @@ class Contact(TypedDict, total=False):
     locale: Required[Optional[str]]
     """BCP 47 tag (`fr`, `fr-CA`): the language the contact reads (its first subtag), and how merge tags format numbers, dates and money for them."""
     rfm: Required[Optional[ContactRfm]]
-    """The contact's RFM (recency, frequency and monetary value) group among the workspace's customers, from its purchase events (the workspace's `purchaseEvent`: an order, a paid invoice, a booking, a donation), each score from 1 to 5 (a fifth of the customers each; 5 is the most recent, most frequent or highest spend), and their purchase totals. Spend counts only purchases in the workspace's main currency; when the purchase carries no amount, `monetary` follows frequency. Recomputed daily, so a purchase today shows tomorrow; `null` for someone who has never purchased."""
+    """The contact's RFM (recency, frequency, monetary value) group among the workspace's customers; `null` if they never purchased."""
+    purchaseCycle: Required[Optional[ContactPurchaseCycle]]
+    predictedValue: Required[ContactPredictedValue]
+    """What a model predicts this contact will do over the next year, worked out daily."""
     dates: Required[dict[str, str]]
     """Named calendar dates, e.g. `birthday`, as `YYYY-MM-DD` or `--MM-DD`."""
     attributes: Required[dict[str, Any]]
@@ -1316,6 +1378,8 @@ class ContactConsent(TypedDict, total=False):
     """Whether the contact has consented to email."""
     push: Required[bool]
     """Whether the contact has consented to push."""
+    sms: Required[bool]
+    """Whether the contact has consented to marketing SMS."""
 
 
 class ContactDataExport(TypedDict, total=False):
@@ -1343,9 +1407,9 @@ class ContactDataExportConsentChange(TypedDict, total=False):
     """The topic consented to, if any."""
     granted: Required[bool]
     """True for a grant, false for a withdrawal."""
-    source: Required[Literal["dashboard", "api", "import", "form", "unsubscribe", "system", "sdk"]]
+    source: Required[Literal["dashboard", "api", "import", "form", "unsubscribe", "system", "sdk", "keyword"]]
     sourceId: Required[Optional[str]]
-    """The form, when `source` is `form`."""
+    """The Kirora form, when `source` is `form` (null for a form on another tool); the integration connection, for an `import` from an integration."""
     actorType: Required[Literal["user", "api_key", "contact", "system"]]
     actorId: Required[Optional[str]]
     """Member or API key id; null for the contact themselves and the system."""
@@ -1411,17 +1475,21 @@ class ContactDataExportMessage(TypedDict, total=False):
     messageType: Required[Literal["marketing", "transactional"]]
     status: Required[Literal["queued", "sending", "skipped", "sent", "failed", "delivered", "bounced", "complained"]]
     recipientEmail: Required[Optional[str]]
-    """The email address it went to; `null` for push."""
+    """The email address it went to; `null` for push and SMS."""
+    recipientPhone: Required[Optional[str]]
+    """The phone number an SMS went to; `null` for email and push."""
     sentAt: Required[Optional[str]]
     deliveredAt: Required[Optional[str]]
     openedAt: Required[Optional[str]]
     clickedAt: Required[Optional[str]]
     unsubscribedAt: Required[Optional[str]]
+    repliedAt: Required[Optional[str]]
+    """When the contact replied to an SMS."""
     createdAt: Required[str]
 
 
 class ContactDataExportPushDevice(TypedDict, total=False):
-    kind: Required[Literal["apns_token", "fcm_token", "web_push_subscription"]]
+    kind: Required[Literal["apns_token", "fcm_token", "firebase_installation_id", "web_push_subscription"]]
     permission: Required[Literal["granted", "denied"]]
     """Notification permission on the device."""
     active: Required[bool]
@@ -1472,7 +1540,10 @@ class ContactDetail(TypedDict, total=False):
     locale: Required[Optional[str]]
     """BCP 47 tag (`fr`, `fr-CA`): the language the contact reads (its first subtag), and how merge tags format numbers, dates and money for them."""
     rfm: Required[Optional[ContactRfm]]
-    """The contact's RFM (recency, frequency and monetary value) group among the workspace's customers, from its purchase events (the workspace's `purchaseEvent`: an order, a paid invoice, a booking, a donation), each score from 1 to 5 (a fifth of the customers each; 5 is the most recent, most frequent or highest spend), and their purchase totals. Spend counts only purchases in the workspace's main currency; when the purchase carries no amount, `monetary` follows frequency. Recomputed daily, so a purchase today shows tomorrow; `null` for someone who has never purchased."""
+    """The contact's RFM (recency, frequency, monetary value) group among the workspace's customers; `null` if they never purchased."""
+    purchaseCycle: Required[Optional[ContactPurchaseCycle]]
+    predictedValue: Required[ContactPredictedValue]
+    """What a model predicts this contact will do over the next year, worked out daily."""
     dates: Required[dict[str, str]]
     """Named calendar dates, e.g. `birthday`, as `YYYY-MM-DD` or `--MM-DD`."""
     attributes: Required[dict[str, Any]]
@@ -1484,13 +1555,15 @@ class ContactDetail(TypedDict, total=False):
     emailSuppression: Required[ContactDetailEmailSuppression]
     listIds: Required[list[str]]
     """Ids of the lists the contact is in."""
+    recordSource: Required[ContactRecordSource]
+    """How the contact was first added; set once and never changed."""
 
 
 class ContactDetailEmailSuppression(TypedDict, total=False):
     suppressed: Required[bool]
     """Whether email to this contact is blocked."""
     reason: Required[Optional[str]]
-    """Why email to this contact is suppressed: `bounced`, `complained`, `complained_transactional`, `unsubscribed`, `manual`, `imported`, or `other_workspace` (a bounce or complaint in another workspace with the same owner or partner)."""
+    """Why email to this contact is suppressed."""
 
 
 @final
@@ -1498,16 +1571,12 @@ class ContactFieldCondition(TypedDict, total=False):
     """Contact field"""
 
     type: Required[Literal["contact"]]
-    field: Required[Literal["email", "firstName", "lastName", "phone", "timezone", "externalId", "consent.email", "consent.push", "country", "locale", "rfmGroup", "rfmRecency", "rfmFrequency", "rfmMonetary", "purchaseCount", "totalSpent", "lastPurchasedAt", "createdAt"]]
-    """The contact column to test. Each takes these operators, and is refused with others: `email`: equals, notEquals, contains, startsWith, exists, notExists, in; `firstName`: equals, notEquals, contains, startsWith, exists, notExists, in; `lastName`: equals, notEquals, contains, startsWith, exists, notExists, in; `phone`: equals, notEquals, contains, startsWith, exists, notExists, in; `timezone`: equals, notEquals, contains, startsWith, exists, notExists, in; `externalId`: equals, notEquals, contains, startsWith, exists, notExists, in; `consent.email`: equals; `consent.push`: equals; `country`: equals, notEquals, in, exists, notExists; `locale`: equals, notEquals, startsWith, in, exists, notExists; `rfmGroup`: equals, notEquals, in, exists, notExists; `rfmRecency`: equals, notEquals, in, exists, notExists, gt, gte, lt, lte; `rfmFrequency`: equals, notEquals, in, exists, notExists, gt, gte, lt, lte; `rfmMonetary`: equals, notEquals, in, exists, notExists, gt, gte, lt, lte; `purchaseCount`: equals, gt, gte, lt, lte; `totalSpent`: equals, gt, gte, lt, lte; `lastPurchasedAt`: before, after, withinLastDays, moreThanDaysAgo, exists, notExists; `createdAt`: before, after, withinLastDays, moreThanDaysAgo. `phone` holds +country numbers: write `equals`, `notEquals` and `in` values with their country code. Consent takes `"true"` or `"false"`.
-
-Purchases: `purchaseCount`, `totalSpent` (in the main currency) and `lastPurchasedAt` are a customer's totals of the workspace's purchase event (`purchaseEvent` in workspace settings: an order, a paid invoice, a booking), recomputed daily; the contact's stored `totalSpent` is null when the workspace's purchases carry no amount. In comparisons on `purchaseCount` and `totalSpent` a missing count or spend is 0, so someone who never purchased has 0 purchases and 0 spent.
-
-RFM: `rfmGroup` and its scores `rfmRecency`, `rfmFrequency` and `rfmMonetary` (monetary value: how much they spend) come from the same daily pass. A score is a whole number from 1 to 5, written as text (`"5"`; `values` of them for `in`), 5 being the most recent, most frequent or highest spending; any other value is refused with 400. Someone who never purchased has no `rfmGroup` or scores: on those four fields they match only `notExists` and `notEquals`. So `rfmRecency` `notEquals` 5 includes everyone who never purchased; add an `exists` rule on the same field to leave them out (bought, but not recently)."""
+    field: Required[Literal["email", "firstName", "lastName", "phone", "timezone", "externalId", "consent.email", "consent.push", "consent.sms", "country", "locale", "createdAt", "recordSource", "recordSourceId", "rfmGroup", "rfmRecency", "rfmFrequency", "rfmMonetary", "purchaseCount", "totalSpent", "lastPurchasedAt", "daysBetweenPurchases", "purchaseOverdueRatio", "purchaseCycleStatus"]]
+    """The contact column to test; each takes its own operators."""
     operator: Required[Literal["equals", "notEquals", "contains", "notContains", "startsWith", "exists", "notExists", "before", "after", "gt", "gte", "lt", "lte", "in", "withinLastDays", "moreThanDaysAgo", "inNextDays", "anniversaryInNextDays", "anniversaryThisMonth"]]
-    """How to compare. Text comparisons (`equals`, `notEquals`, `contains`, `notContains`, `startsWith`, `in`) ignore case and accents ("jose" matches "José"). `notEquals` and `notContains` also match contacts without the value. Date operators (`before`, `after`, `withinLastDays`, `moreThanDaysAgo`) compare as dates and times in UTC: a stored ISO-8601 date is the start of that day, `before` means earlier than the given day and `after` later than it, and a value that is not an ISO-8601 date or date and time never matches. `inNextDays` is a date from today to that many days ahead. `anniversaryInNextDays` (0 = today) and `anniversaryThisMonth` ignore the year, so they suit birthdays, and also read a yearless `--MM-DD`; a 29 February counts on 28 February in other years. Days are UTC days; these three are for attributes and dates, not contact fields."""
+    """How to compare the contact's value."""
     value: NotRequired[str]
-    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`. Equality compares the stored value as text, so a stored 5 matches `"5"`. An ISO date for `before` and `after`; a number for `gt`, `gte`, `lt` and `lte`; a whole number of days (1 to 3650) for `withinLastDays`, `moreThanDaysAgo` and `inNextDays`, and 0 to 365 for `anniversaryInNextDays`. Omit for `in`, `exists`, `notExists` and `anniversaryThisMonth`."""
+    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`."""
     values: NotRequired[list[str]]
     """For `in` only: up to 100 values, each as text, any of which matches."""
 
@@ -1517,16 +1586,12 @@ class ContactFieldConditionInput(TypedDict, total=False):
     """Contact field"""
 
     type: Required[Literal["contact"]]
-    field: Required[Literal["email", "firstName", "lastName", "phone", "timezone", "externalId", "consent.email", "consent.push", "country", "locale", "rfmGroup", "rfmRecency", "rfmFrequency", "rfmMonetary", "purchaseCount", "totalSpent", "lastPurchasedAt", "createdAt"]]
-    """The contact column to test. Each takes these operators, and is refused with others: `email`: equals, notEquals, contains, startsWith, exists, notExists, in; `firstName`: equals, notEquals, contains, startsWith, exists, notExists, in; `lastName`: equals, notEquals, contains, startsWith, exists, notExists, in; `phone`: equals, notEquals, contains, startsWith, exists, notExists, in; `timezone`: equals, notEquals, contains, startsWith, exists, notExists, in; `externalId`: equals, notEquals, contains, startsWith, exists, notExists, in; `consent.email`: equals; `consent.push`: equals; `country`: equals, notEquals, in, exists, notExists; `locale`: equals, notEquals, startsWith, in, exists, notExists; `rfmGroup`: equals, notEquals, in, exists, notExists; `rfmRecency`: equals, notEquals, in, exists, notExists, gt, gte, lt, lte; `rfmFrequency`: equals, notEquals, in, exists, notExists, gt, gte, lt, lte; `rfmMonetary`: equals, notEquals, in, exists, notExists, gt, gte, lt, lte; `purchaseCount`: equals, gt, gte, lt, lte; `totalSpent`: equals, gt, gte, lt, lte; `lastPurchasedAt`: before, after, withinLastDays, moreThanDaysAgo, exists, notExists; `createdAt`: before, after, withinLastDays, moreThanDaysAgo. `phone` holds +country numbers: write `equals`, `notEquals` and `in` values with their country code. Consent takes `"true"` or `"false"`.
-
-Purchases: `purchaseCount`, `totalSpent` (in the main currency) and `lastPurchasedAt` are a customer's totals of the workspace's purchase event (`purchaseEvent` in workspace settings: an order, a paid invoice, a booking), recomputed daily; the contact's stored `totalSpent` is null when the workspace's purchases carry no amount. In comparisons on `purchaseCount` and `totalSpent` a missing count or spend is 0, so someone who never purchased has 0 purchases and 0 spent.
-
-RFM: `rfmGroup` and its scores `rfmRecency`, `rfmFrequency` and `rfmMonetary` (monetary value: how much they spend) come from the same daily pass. A score is a whole number from 1 to 5, written as text (`"5"`; `values` of them for `in`), 5 being the most recent, most frequent or highest spending; any other value is refused with 400. Someone who never purchased has no `rfmGroup` or scores: on those four fields they match only `notExists` and `notEquals`. So `rfmRecency` `notEquals` 5 includes everyone who never purchased; add an `exists` rule on the same field to leave them out (bought, but not recently)."""
+    field: Required[Literal["email", "firstName", "lastName", "phone", "timezone", "externalId", "consent.email", "consent.push", "consent.sms", "country", "locale", "createdAt", "recordSource", "recordSourceId", "rfmGroup", "rfmRecency", "rfmFrequency", "rfmMonetary", "purchaseCount", "totalSpent", "lastPurchasedAt", "daysBetweenPurchases", "purchaseOverdueRatio", "purchaseCycleStatus"]]
+    """The contact column to test; each takes its own operators."""
     operator: Required[Literal["equals", "notEquals", "contains", "notContains", "startsWith", "exists", "notExists", "before", "after", "gt", "gte", "lt", "lte", "in", "withinLastDays", "moreThanDaysAgo", "inNextDays", "anniversaryInNextDays", "anniversaryThisMonth"]]
-    """How to compare. Text comparisons (`equals`, `notEquals`, `contains`, `notContains`, `startsWith`, `in`) ignore case and accents ("jose" matches "José"). `notEquals` and `notContains` also match contacts without the value. Date operators (`before`, `after`, `withinLastDays`, `moreThanDaysAgo`) compare as dates and times in UTC: a stored ISO-8601 date is the start of that day, `before` means earlier than the given day and `after` later than it, and a value that is not an ISO-8601 date or date and time never matches. `inNextDays` is a date from today to that many days ahead. `anniversaryInNextDays` (0 = today) and `anniversaryThisMonth` ignore the year, so they suit birthdays, and also read a yearless `--MM-DD`; a 29 February counts on 28 February in other years. Days are UTC days; these three are for attributes and dates, not contact fields."""
+    """How to compare the contact's value."""
     value: NotRequired[str]
-    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`. Equality compares the stored value as text, so a stored 5 matches `"5"`. An ISO date for `before` and `after`; a number for `gt`, `gte`, `lt` and `lte`; a whole number of days (1 to 3650) for `withinLastDays`, `moreThanDaysAgo` and `inNextDays`, and 0 to 365 for `anniversaryInNextDays`. Omit for `in`, `exists`, `notExists` and `anniversaryThisMonth`."""
+    """What to compare with, always as text: `"pro"`, `"3"`, `"true"`."""
     values: NotRequired[list[str]]
     """For `in` only: up to 100 values, each as text, any of which matches."""
 
@@ -1601,6 +1666,60 @@ class ContactListMeta(TypedDict, total=False):
     """False when `count` is the cap and more contacts match; null with it."""
 
 
+ContactPredictedValue = Union["ContactPredictedValuePredicted", "ContactPredictedValueNotEnoughData"]
+"""What a model predicts this contact will do over the next year, worked out daily."""
+
+
+@final
+class ContactPredictedValueNotEnoughData(TypedDict, total=False):
+    status: Required[Literal["not_enough_data"]]
+    """The workspace's history is too short to predict from; `prediction.reason` on `GET /v1/reports/rfm` says what is missing."""
+
+
+@final
+class ContactPredictedValuePredicted(TypedDict, total=False):
+    status: Required[Literal["predicted"]]
+    horizonDays: Required[int]
+    """The window predicted: 365 days from today."""
+    transactions: Required[float]
+    """Transaction days expected in the window, to one decimal."""
+    probabilityActive: Required[float]
+    """The chance they are still a customer, from 0 to 1."""
+    spend: Required[Optional[Money]]
+    """Predicted lifetime value: what they are expected to spend in the window (Klaviyo calls it predicted CLV). Null when transactions carry no amount."""
+    lifetimeValue: Required[Optional[Money]]
+    """`rfm.totalSpent` plus `spend`: spent so far and expected (total CLV)."""
+
+
+class ContactPurchaseCycle(TypedDict, total=False):
+    """The contact's purchase cycle, worked out daily from the workspace's purchase event."""
+
+    pattern: Required[Literal["regular", "not_enough_history", "irregular"]]
+    """`regular`: their usual time between purchases is known; `not_enough_history`: fewer than 4 purchase days; `irregular`: no regular pattern. Only a regular buyer is ever overdue."""
+    usualDaysBetweenPurchases: Required[Optional[float]]
+    """The median number of days between purchase days; null unless `regular`."""
+    lastPurchasedOn: Required[str]
+    """The last purchase day, in UTC."""
+    expectedNextPurchaseOn: Required[Optional[str]]
+    """The last purchase day plus the usual time between purchases; null unless `regular`."""
+    daysSinceLastPurchase: Required[int]
+    overdueRatio: Required[Optional[float]]
+    """Days since the last purchase over the usual time between purchases: 1 is due today, 1.5 half a cycle late. Null unless `regular`."""
+    cycleStatus: Required[Optional[Literal["on_track", "overdue", "lapsed", "dormant"]]]
+    """`overdue` from 1.5× the usual time between purchases, `lapsed` from 2×, `dormant` from 3×, else `on_track`; null unless `regular`."""
+    reason: Required[str]
+    """Why, in plain words: "Usually transacts every 30 days; it's been 52." """
+
+
+class ContactRecordSource(TypedDict, total=False):
+    kind: Required[Literal["dashboard", "api", "sdk", "import", "form", "integration", "transactional", "unknown"]]
+    """How the contact was first added."""
+    id: Required[Optional[str]]
+    """What added it, by id; null for `transactional` and `unknown`."""
+    name: Required[Optional[str]]
+    """The name of what added it now; null when there is none or it was deleted."""
+
+
 class ContactRfm(TypedDict, total=False):
     group: Required[Literal["champions", "loyal", "cant_lose_them", "potential_loyalists", "new_customers", "need_attention", "about_to_sleep", "at_risk", "hibernating", "lost"]]
     recency: Required[int]
@@ -1609,7 +1728,7 @@ class ContactRfm(TypedDict, total=False):
     purchaseCount: Required[int]
     """Their purchase events (the workspace's `purchaseEvent`), in any currency."""
     totalSpent: Required[Optional[Money]]
-    """What their purchases' amounts (`purchaseValueProperty`) add up to, in the workspace's main currency (`currency` on `GET /v1/reports/rfm`); purchases in other currencies and refunds are left out. `null` when the purchase carries no amount."""
+    """What their purchase amounts add up to, in the workspace's main currency; `null` when purchases carry no amount."""
     lastPurchasedAt: Required[str]
     """When their latest purchase happened."""
 
@@ -1655,7 +1774,7 @@ class CreateCampaignInput(TypedDict, total=False):
     audienceRules: NotRequired[SegmentRulesInput]
     """Send to contacts matching these rules. Choose at most one audience."""
     exclusions: NotRequired[Optional[CampaignExclusionsInput]]
-    """Leave out the members of these lists and segments ("don't send to"); beside all contacts, lists or a segment, not rules, as rules exclude within themselves."""
+    """Leave out the members of these lists and segments ("don't send to")."""
     topicId: NotRequired[Optional[str]]
     """Send only to contacts the topic reaches. Omit to reach everyone with consent."""
     messageLimits: NotRequired[MessageLimitUseInput]
@@ -1664,7 +1783,7 @@ class CreateCampaignInput(TypedDict, total=False):
     content: NotRequired[CreateCampaignInputContent]
     """The content for each selected channel. A draft may leave parts out."""
     abTest: NotRequired[AbTestSettingsInput]
-    """Test 2 to 4 versions of the email or push on part of the audience, then send the winner to the rest. Email-only or push-only campaigns; not with a trigger. With a local-time schedule the winner is picked `decideAfter` after the test has reached every timezone (with `next_day`, after the next-day sends too)."""
+    """Test 2 to 4 versions of the email or push on part of the audience, then send the winner to the rest."""
     delivery: NotRequired[Optional[CampaignDeliveryInput]]
     """How fast it goes out, and until when. Omit to send as fast as the plan allows."""
     tags: NotRequired[list[str]]
@@ -1678,6 +1797,8 @@ class CreateCampaignInputContent(TypedDict, total=False):
     """Subject, preview text, sender and design. Needed to send once `channels` has `email`."""
     push: NotRequired[CreateCampaignInputContentPush]
     """The notification content. Needed to send once `channels` has `push`."""
+    sms: NotRequired[CreateCampaignInputContentSms]
+    """The text message. Needed to send once `channels` has `sms`."""
 
 
 CreateCampaignInputContentEmail = TypedDict(
@@ -1688,10 +1809,20 @@ CreateCampaignInputContentEmail = TypedDict(
         "from": NotRequired[str],
         "replyTo": NotRequired[str],
         "templateSnapshot": NotRequired["TemplateSnapshotInput"],
+        "translations": NotRequired[dict[str, "CreateCampaignInputContentEmailTranslationsValue"]],
     },
     total=False,
 )
 """Subject, preview text, sender and design. Needed to send once `channels` has `email`."""
+
+
+class CreateCampaignInputContentEmailTranslationsValue(TypedDict, total=False):
+    subject: NotRequired[str]
+    """The subject line. Merge tags are allowed."""
+    previewText: NotRequired[str]
+    """Shown by inboxes after the subject. Merge tags are allowed; keep it near 100 characters."""
+    templateSnapshot: NotRequired[TemplateSnapshotInput]
+    """This language's design; left out, it uses the main email's."""
 
 
 class CreateCampaignInputContentPush(TypedDict, total=False):
@@ -1710,7 +1841,7 @@ class CreateCampaignInputContentPush(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CreateCampaignInputContentPushButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -1720,9 +1851,11 @@ class CreateCampaignInputContentPush(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
+    translations: NotRequired[PushTranslationsInput]
+    """The title and body in other languages, keyed by language tag."""
     overrides: NotRequired[CreateCampaignInputContentPushOverrides]
-    """Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS."""
+    """Fields that differ on one platform, each replacing the shared one there."""
     pushProjectId: NotRequired[str]
     """The push project it goes out through. Needed to send."""
 
@@ -1735,7 +1868,7 @@ class CreateCampaignInputContentPushButton(TypedDict, total=False):
 
 
 class CreateCampaignInputContentPushOverrides(TypedDict, total=False):
-    """Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS."""
+    """Fields that differ on one platform, each replacing the shared one there."""
 
     ios: NotRequired[CreateCampaignInputContentPushOverridesIos]
     """Replaces shared fields on iOS."""
@@ -1760,7 +1893,7 @@ class CreateCampaignInputContentPushOverridesAndroid(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CreateCampaignInputContentPushOverridesAndroidButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -1770,9 +1903,9 @@ class CreateCampaignInputContentPushOverridesAndroid(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
     channelId: NotRequired[str]
-    """The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders."""
+    """The Android notification channel to post in."""
 
 
 class CreateCampaignInputContentPushOverridesAndroidButton(TypedDict, total=False):
@@ -1797,7 +1930,7 @@ class CreateCampaignInputContentPushOverridesIos(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CreateCampaignInputContentPushOverridesIosButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -1807,7 +1940,7 @@ class CreateCampaignInputContentPushOverridesIos(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
     interruptionLevel: NotRequired[Literal["passive", "active", "time-sensitive"]]
     """How iOS presents it: `passive` arrives silently, `time-sensitive` can break through Focus when the user allows it, and needs the app's Time Sensitive Notifications capability."""
     threadId: NotRequired[str]
@@ -1837,7 +1970,7 @@ class CreateCampaignInputContentPushOverridesWeb(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[CreateCampaignInputContentPushOverridesWebButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -1847,7 +1980,7 @@ class CreateCampaignInputContentPushOverridesWeb(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
 
 
 class CreateCampaignInputContentPushOverridesWebButton(TypedDict, total=False):
@@ -1855,6 +1988,21 @@ class CreateCampaignInputContentPushOverridesWebButton(TypedDict, total=False):
     """The button label."""
     url: Required[str]
     """The HTTPS page the button opens."""
+
+
+class CreateCampaignInputContentSms(TypedDict, total=False):
+    """The text message. Needed to send once `channels` has `sms`."""
+
+    senderId: NotRequired[str]
+    """The SMS sender, or sender group, to send from (`GET /sms-senders`, `GET /sms-sender-groups`)."""
+    body: NotRequired[str]
+    """The text, with the same `{{ … }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."""
+    optOutText: NotRequired[str]
+    """The opt-out text appended after the body and counted in its length."""
+    sendingHours: NotRequired[Literal["workspace", "always", "never"]]
+    """Whether this SMS waits for each recipient's sending hours."""
+    includeBrandName: NotRequired[bool]
+    """Whether a message from a number starts with the brand's name and a colon."""
 
 
 class CreateEmbedSessionInput(TypedDict, total=False):
@@ -1890,6 +2038,14 @@ class CreateWorkspaceInput(TypedDict, total=False):
     """Two-letter ISO 3166-1 country code."""
     timezone: NotRequired[str]
     """IANA timezone, such as `Europe/Berlin`."""
+    currency: NotRequired[str]
+    """ISO 4217, the currency the tenant prices in; its revenue totals convert into it. Omitted: the country's."""
+    website: NotRequired[Optional[str]]
+    """The business's website."""
+    mailKind: NotRequired[Optional[Literal["marketing", "transactional", "both"]]]
+    """What the workspace sends."""
+    contactOptIn: NotRequired[Optional[str]]
+    """How its contacts agreed to hear from it: a signup form, checkout, an app."""
 
 
 class CursorPaginationMeta(TypedDict, total=False):
@@ -1917,8 +2073,10 @@ class DeleteContactsResultEntry(TypedDict, total=False):
 
 
 class DeleteSuppressionsInput(TypedDict, total=False):
-    emails: Required[list[str]]
+    emails: NotRequired[list[str]]
     """Email addresses to unblock, up to 100; trimmed and lowercased."""
+    phones: NotRequired[list[str]]
+    """Phones to unblock from SMS, up to 100, in E.164."""
 
 
 class DeletedListContacts(TypedDict, total=False):
@@ -1930,11 +2088,11 @@ class DeletedListContacts(TypedDict, total=False):
 
 class DeletedSuppressions(TypedDict, total=False):
     deletedCount: Required[int]
-    """Addresses unblocked."""
+    """Addresses and phones unblocked."""
     notRemovable: Required[list[str]]
-    """Addresses blocked by a bounce, complaint or unsubscribe, which stay blocked."""
+    """Addresses and phones blocked by a bounce, complaint or unsubscribe, which stay blocked."""
     notFound: Required[list[str]]
-    """Addresses this workspace does not block itself."""
+    """Addresses and phones this workspace does not block itself."""
 
 
 @final
@@ -1944,7 +2102,7 @@ class DesignSnapshotInput(TypedDict, total=False):
     schemaVersion: Required[int]
     """The block format version; use the current one, 1."""
     blocks: Required[list[EmailBlockInput]]
-    """The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."""
+    """The blocks, rendered top to bottom: at most 200 across the tree and five levels."""
     theme: Required[EmailThemeInput]
     """Theme values this email overrides."""
     language: NotRequired[str]
@@ -1963,9 +2121,9 @@ class DividerBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     thickness: NotRequired[int]
     """Line weight in px."""
     color: NotRequired[Union[str, Literal["accent", "canvas", "accent-tint", "canvas-tint"]]]
@@ -1987,9 +2145,9 @@ class DividerBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     thickness: NotRequired[int]
     """Line weight in px."""
     color: NotRequired[Union[str, Literal["accent", "canvas", "accent-tint", "canvas-tint"]]]
@@ -2040,7 +2198,7 @@ class EmailBlockStyle(TypedDict, total=False):
     backgroundColor: NotRequired[Union[str, Literal["accent", "canvas", "accent-tint", "canvas-tint"]]]
     """Fill behind the block."""
     fontFamily: NotRequired[EmailFont]
-    """A font id: one every client has (arial, verdana, georgia, tahoma, times-new-roman, courier-new), or a web font, which shows where the client loads it and falls back to a safe font elsewhere. Form themes use the same ids."""
+    """A font id: one every client has, or a web font."""
     fontSize: NotRequired[int]
     """Text size in px, 12 to 72."""
     mobileFontSize: NotRequired[int]
@@ -2048,7 +2206,7 @@ class EmailBlockStyle(TypedDict, total=False):
     padding: NotRequired[EmailBlockStylePadding]
     """Space inside the block in px, 0 to 100 per side; omitted sides keep their default."""
     mobilePadding: NotRequired[EmailBlockStyleMobilePadding]
-    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side; omitted sides keep the block's `padding` (or its default). Email apps that ignore mobile styles use `padding`."""
+    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side."""
     borderWidth: NotRequired[int]
     """Border thickness in px; 0 for none."""
     borderStyle: NotRequired[Literal["solid", "dashed", "dotted"]]
@@ -2081,7 +2239,7 @@ class EmailBlockStyleInput(TypedDict, total=False):
     backgroundColor: NotRequired[Union[str, Literal["accent", "canvas", "accent-tint", "canvas-tint"]]]
     """Fill behind the block."""
     fontFamily: NotRequired[EmailFontInput]
-    """A font id: one every client has (arial, verdana, georgia, tahoma, times-new-roman, courier-new), or a web font, which shows where the client loads it and falls back to a safe font elsewhere. Form themes use the same ids."""
+    """A font id: one every client has, or a web font."""
     fontSize: NotRequired[int]
     """Text size in px, 12 to 72."""
     mobileFontSize: NotRequired[int]
@@ -2089,7 +2247,7 @@ class EmailBlockStyleInput(TypedDict, total=False):
     padding: NotRequired[EmailBlockStyleInputPadding]
     """Space inside the block in px, 0 to 100 per side; omitted sides keep their default."""
     mobilePadding: NotRequired[EmailBlockStyleInputMobilePadding]
-    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side; omitted sides keep the block's `padding` (or its default). Email apps that ignore mobile styles use `padding`."""
+    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side."""
     borderWidth: NotRequired[int]
     """Border thickness in px; 0 for none."""
     borderStyle: NotRequired[Literal["solid", "dashed", "dotted"]]
@@ -2119,7 +2277,7 @@ class EmailBlockStyleInput(TypedDict, total=False):
 
 
 class EmailBlockStyleInputMobilePadding(TypedDict, total=False):
-    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side; omitted sides keep the block's `padding` (or its default). Email apps that ignore mobile styles use `padding`."""
+    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side."""
 
     top: NotRequired[int]
     right: NotRequired[int]
@@ -2137,7 +2295,7 @@ class EmailBlockStyleInputPadding(TypedDict, total=False):
 
 
 class EmailBlockStyleMobilePadding(TypedDict, total=False):
-    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side; omitted sides keep the block's `padding` (or its default). Email apps that ignore mobile styles use `padding`."""
+    """Space inside the block in px on phones (screens up to 620px), 0 to 100 per side."""
 
     top: NotRequired[int]
     right: NotRequired[int]
@@ -2155,7 +2313,7 @@ class EmailBlockStylePadding(TypedDict, total=False):
 
 
 class EmailBlocker(TypedDict, total=False):
-    code: Required[Literal["draft_incomplete", "sender_unverified", "dmarc_missing", "postal_address_missing", "no_eligible_recipients", "plan_limit_reached"]]
+    code: Required[Literal["draft_incomplete", "sender_unverified", "dmarc_missing", "postal_address_missing", "no_eligible_recipients", "plan_limit_reached", "new_account_daily_limit", "sending_review_required"]]
     """What blocks it, for code to branch on."""
     message: Required[str]
     """What to do about it, for the person or agent fixing it."""
@@ -2175,7 +2333,7 @@ class EmailEligibility(TypedDict, total=False):
     excluded: Required[EmailEligibilityExcluded]
     """Contacts left out of the audience, by reason."""
     mergeTagSkipped: Required[EmailEligibilityMergeTagSkipped]
-    """Sending skips a contact (`missing_merge_tag`) when a contact tag in the email has no value for them and no default (`{{ contact.firstName | default: "there" }}`). These contacts are still in `eligibleRecipientCount`. Tags inside a repeat or conditional block are not counted, since the block may not show."""
+    """Contacts a contact tag with no value and no default would skip at send time."""
     senderVerified: Required[bool]
     """Whether the sender domain is verified."""
 
@@ -2194,7 +2352,7 @@ class EmailEligibilityExcluded(TypedDict, total=False):
 
 
 class EmailEligibilityMergeTagSkipped(TypedDict, total=False):
-    """Sending skips a contact (`missing_merge_tag`) when a contact tag in the email has no value for them and no default (`{{ contact.firstName | default: "there" }}`). These contacts are still in `eligibleRecipientCount`. Tags inside a repeat or conditional block are not counted, since the block may not show."""
+    """Contacts a contact tag with no value and no default would skip at send time."""
 
     count: Required[int]
     """Eligible recipients a merge tag would skip, counted once however many tags they lack."""
@@ -2284,6 +2442,44 @@ class EmailThreadingInput(TypedDict, total=False):
     """The `Message-ID`s earlier in the conversation, oldest first (up to 20)."""
 
 
+EmailTranslations = dict[str, "EmailTranslationsValue"]
+"""The email in other languages, keyed by language tag (`fr`, `pt-BR`)."""
+
+
+class EmailTranslationsValue(TypedDict, total=False):
+    subject: NotRequired[str]
+    """The subject line. Merge tags are allowed."""
+    previewText: NotRequired[str]
+    """Shown by inboxes after the subject. Merge tags are allowed; keep it near 100 characters."""
+    html: NotRequired[str]
+    """The HTML body. Rendered from the design when one is set."""
+    text: NotRequired[str]
+    """The plain-text alternative."""
+    templateSnapshot: NotRequired[Union[EmailTranslationsValueTemplateSnapshotDesign, EmailTranslationsValueTemplateSnapshotHtml]]
+    """This language's design; left out, it uses the main email's."""
+
+
+@final
+class EmailTranslationsValueTemplateSnapshotDesign(TypedDict, total=False):
+    kind: NotRequired[Literal["design"]]
+    schemaVersion: Required[int]
+    blocks: Required[list[EmailBlock]]
+    """The blocks, rendered top to bottom: at most 200 across the tree and five levels."""
+    theme: Required[EmailTheme]
+    language: NotRequired[str]
+    """The language the email is written in, as a BCP 47 tag ("en", "fr-BE", "ar"). It sets the HTML `lang` and the reading direction: Arabic, Hebrew, Persian, Urdu and other right-to-left languages render right to left. Defaults to "en"."""
+    plainTextOverride: NotRequired[Optional[str]]
+    """Plain text sent instead of the version generated from the design or HTML."""
+
+
+@final
+class EmailTranslationsValueTemplateSnapshotHtml(TypedDict, total=False):
+    kind: Required[Literal["html"]]
+    html: Required[str]
+    plainTextOverride: NotRequired[Optional[str]]
+    """Plain text sent instead of the version generated from the design or HTML."""
+
+
 class EmbedSession(TypedDict, total=False):
     token: Required[str]
     """For Kirora's hosted builder, which sends it as `Authorization: Bearer <token>`; it works only inside a page whose origin the partner key allows."""
@@ -2297,7 +2493,7 @@ class EmbedSession(TypedDict, total=False):
     """The addresses the builder may send a test to, as the request named them; empty hides test sending."""
 
 
-ErrorCode = Literal["BAD_REQUEST", "ALREADY_EXISTS", "CONFLICT", "IN_USE", "FORBIDDEN", "SCOPE_MISSING", "AGENT_KEY_REFUSED", "INTERNAL_ERROR", "NOT_FOUND", "METHOD_NOT_ALLOWED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "RATE_LIMITED", "REVISION_CONFLICT", "SERVICE_UNAVAILABLE", "UNAUTHORIZED", "VALIDATION_ERROR", "API_KEY_IP_NOT_ALLOWED", "AGENT_CONFIRMATION_REQUIRED", "EMBED_BUILDER_UNAVAILABLE", "EMBED_ORIGIN_NOT_ALLOWED", "WORKSPACE_SUSPENDED", "WORKSPACE_DELETION_PENDING", "CONTACT_SEND_IN_PROGRESS", "EXPORT_UNAVAILABLE", "NOTHING_TO_EXPORT", "EVENT_NAME_LIMIT_REACHED", "PLAN_LIMIT_REACHED", "PLAN_FEATURE_UNAVAILABLE", "CAMPAIGN_AUDIENCE_CONFLICT", "EMPTY_AUDIENCE", "DRAFT_INCOMPLETE", "INVALID_SCHEDULE", "UNSUPPORTED_CHANNEL", "POSTAL_ADDRESS_MISSING", "CONSENT_MISSING", "SUPPRESSED", "TOPIC_UNSUBSCRIBED", "SIGNUP_BLOCKED", "INVALID_SENDER_ADDRESS", "SENDING_DOMAIN_DMARC_MISSING", "SENDING_DOMAIN_IDENTITY_CONFLICT", "TEST_SEND_OUTCOME_UNKNOWN", "TEST_SEND_ROUTE_NOT_READY", "TEST_SEND_UNAVAILABLE", "SENDING_DOMAIN_UNVERIFIED", "IDEMPOTENCY_KEY_REUSED", "IDEMPOTENCY_KEY_IN_USE", "IDEMPOTENCY_KEY_OUTCOME_UNKNOWN", "CONTENT_NOT_RETAINED", "RECIPIENT_EMAIL_MISSING", "RECIPIENT_EMAIL_UNSUPPORTED", "TEMPLATE_NOT_PUBLISHED", "TEMPLATE_ENVELOPE_INCOMPLETE", "PUSH_APP_NOT_READY", "PUSH_DESTINATION_MISSING", "FORM_CLOSED"]
+ErrorCode = Literal["BAD_REQUEST", "ALREADY_EXISTS", "CONFLICT", "IN_USE", "FORBIDDEN", "SCOPE_MISSING", "AGENT_KEY_REFUSED", "INTERNAL_ERROR", "NOT_FOUND", "METHOD_NOT_ALLOWED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "RATE_LIMITED", "REVISION_CONFLICT", "SERVICE_UNAVAILABLE", "UNAUTHORIZED", "VALIDATION_ERROR", "API_KEY_IP_NOT_ALLOWED", "INTEGRATION_PAUSED", "SOURCE_DISABLED", "AGENT_CONFIRMATION_REQUIRED", "EMBED_BUILDER_UNAVAILABLE", "EMBED_ORIGIN_NOT_ALLOWED", "WORKSPACE_SUSPENDED", "WORKSPACE_DELETION_PENDING", "CONTACT_SEND_IN_PROGRESS", "EXPORT_UNAVAILABLE", "NOTHING_TO_EXPORT", "EVENT_NAME_LIMIT_REACHED", "PLAN_LIMIT_REACHED", "SENDING_REVIEW_REQUIRED", "PLAN_FEATURE_UNAVAILABLE", "CAMPAIGN_AUDIENCE_CONFLICT", "EMPTY_AUDIENCE", "DRAFT_INCOMPLETE", "INVALID_SCHEDULE", "UNSUPPORTED_CHANNEL", "POSTAL_ADDRESS_MISSING", "CONSENT_MISSING", "SUPPRESSED", "TOPIC_UNSUBSCRIBED", "SIGNUP_BLOCKED", "INVALID_SENDER_ADDRESS", "SENDING_DOMAIN_DMARC_MISSING", "SENDING_DOMAIN_IDENTITY_CONFLICT", "TEST_SEND_OUTCOME_UNKNOWN", "TEST_SEND_ROUTE_NOT_READY", "TEST_SEND_UNAVAILABLE", "SENDING_DOMAIN_UNVERIFIED", "IDEMPOTENCY_KEY_REUSED", "IDEMPOTENCY_KEY_IN_USE", "IDEMPOTENCY_KEY_OUTCOME_UNKNOWN", "CONTENT_NOT_RETAINED", "RECIPIENT_EMAIL_MISSING", "RECIPIENT_PHONE_MISSING", "RECIPIENT_EMAIL_UNSUPPORTED", "TEMPLATE_NOT_PUBLISHED", "TEMPLATE_ENVELOPE_INCOMPLETE", "PUSH_APP_NOT_READY", "PUSH_DESTINATION_MISSING", "SMS_NOT_CONNECTED", "SMS_CONNECTION_INVALID", "SMS_INSUFFICIENT_FUNDS", "SMS_SENDER_UNAVAILABLE", "SMS_OPT_OUT_MISSING", "FORM_CLOSED"]
 
 
 @final
@@ -2307,8 +2503,8 @@ class EventCondition(TypedDict, total=False):
     type: Required[Literal["event"]]
     name: Required[str]
     """The event name."""
-    withinDays: NotRequired[int]
-    """Only events from the last `withinDays` days."""
+    within: NotRequired[Duration]
+    """Only events from the last `within`."""
     notFollowedBy: NotRequired[str]
     """Only when this event name did not follow it afterwards."""
     count: NotRequired[EventConditionCount]
@@ -2332,8 +2528,8 @@ class EventConditionInput(TypedDict, total=False):
     type: Required[Literal["event"]]
     name: Required[str]
     """The event name."""
-    withinDays: NotRequired[int]
-    """Only events from the last `withinDays` days."""
+    within: NotRequired[DurationInput]
+    """Only events from the last `within`."""
     notFollowedBy: NotRequired[str]
     """Only when this event name did not follow it afterwards."""
     count: NotRequired[EventConditionInputCount]
@@ -2354,35 +2550,54 @@ class EventConditionInputWhereItem(TypedDict, total=False):
     property: Required[str]
     """The event property key."""
     operator: Required[Literal["equals", "notEquals", "gt", "gte", "lt", "lte", "before", "after", "withinLastDays", "moreThanDaysAgo", "inNextDays"]]
-    """`notEquals` also matches an event without the property. `equals` and `notEquals` ignore case and accents in text. The date operators read the property as a date, as attribute conditions do: UTC days, an ISO-8601 date is the start of that day, and a property that is missing or not an ISO-8601 date or date and time never matches. They read the property's own date; `withinDays` limits when the event happened. Membership moves with the calendar: a contact enters when the date comes into range, with no new event, and a journey triggered by entering the segment then starts for them."""
+    """How an event property is compared; `notEquals` also matches an event without the property."""
     value: Required[str]
-    """What to compare with, as text: as for the other operators, an ISO date for `before` and `after`, and a whole number of days, `"1"` to `"3650"`, for `withinLastDays`, `moreThanDaysAgo` and `inNextDays`."""
+    """What to compare with, as text."""
 
 
 class EventConditionWhereItem(TypedDict, total=False):
     property: Required[str]
     """The event property key."""
     operator: Required[Literal["equals", "notEquals", "gt", "gte", "lt", "lte", "before", "after", "withinLastDays", "moreThanDaysAgo", "inNextDays"]]
-    """`notEquals` also matches an event without the property. `equals` and `notEquals` ignore case and accents in text. The date operators read the property as a date, as attribute conditions do: UTC days, an ISO-8601 date is the start of that day, and a property that is missing or not an ISO-8601 date or date and time never matches. They read the property's own date; `withinDays` limits when the event happened. Membership moves with the calendar: a contact enters when the date comes into range, with no new event, and a journey triggered by entering the segment then starts for them."""
+    """How an event property is compared; `notEquals` also matches an event without the property."""
     value: Required[str]
-    """What to compare with, as text: as for the other operators, an ISO date for `before` and `after`, and a whole number of days, `"1"` to `"3650"`, for `withinLastDays`, `moreThanDaysAgo` and `inNextDays`."""
+    """What to compare with, as text."""
 
 
 class EventContextInput(TypedDict, total=False):
     sessionId: NotRequired[str]
     """The visit, from the SDK."""
     locale: NotRequired[str]
-    """As BCP 47, `en-GB`."""
+    """As BCP 47, `en-GB`; extensions such as `-u-fw-mon` are dropped."""
     timezone: NotRequired[str]
     """As IANA, `Europe/Berlin`."""
     page: NotRequired[EventContextInputPage]
-    """Web: the page as visited: query strings kept, fragments removed. A longer value is cut, not refused: `url`, `search` and `referrer` at 8192 characters, `path` at 2048, `title` at 256."""
+    """Web: the page as visited, with query strings kept and fragments removed."""
     campaign: NotRequired[EventContextInputCampaign]
     """Web: the `utm_*` parameters of the page, each cut to 256 characters."""
     device: NotRequired[EventContextInputDevice]
-    library: NotRequired[EventContextInputLibrary]
+    app: NotRequired[EventContextInputApp]
+    """Mobile: the app the event happened in."""
+    os: NotRequired[EventContextOsInput]
+    """Mobile: the operating system."""
+    screen: NotRequired[EventContextInputScreen]
+    """Mobile: the screen in points (iOS) or pixels (Android), and its scale."""
+    library: NotRequired[EventContextLibraryInput]
+    """The Kirora SDK or server library that sent the event; Kirora fills it in for its own."""
     ip: NotRequired[str]
     userAgent: NotRequired[str]
+
+
+class EventContextInputApp(TypedDict, total=False):
+    """Mobile: the app the event happened in."""
+
+    name: NotRequired[str]
+    version: NotRequired[str]
+    """As the app shows it, `2.4.0`."""
+    build: NotRequired[str]
+    """The build number, `412`."""
+    namespace: NotRequired[str]
+    """The bundle id (iOS) or package name (Android)."""
 
 
 class EventContextInputCampaign(TypedDict, total=False):
@@ -2398,15 +2613,14 @@ class EventContextInputCampaign(TypedDict, total=False):
 class EventContextInputDevice(TypedDict, total=False):
     id: NotRequired[str]
     """A random id the SDK keeps on the device; never a hardware id."""
-
-
-class EventContextInputLibrary(TypedDict, total=False):
-    name: NotRequired[str]
-    version: NotRequired[str]
+    manufacturer: NotRequired[str]
+    """Mobile: `Apple`, `Samsung`."""
+    type: NotRequired[str]
+    """Mobile: `ios` or `android`."""
 
 
 class EventContextInputPage(TypedDict, total=False):
-    """Web: the page as visited: query strings kept, fragments removed. A longer value is cut, not refused: `url`, `search` and `referrer` at 8192 characters, `path` at 2048, `title` at 256."""
+    """Web: the page as visited, with query strings kept and fragments removed."""
 
     url: NotRequired[str]
     """The canonical URL if the page has one, with the page's query string added unless it has its own; else the page's address."""
@@ -2415,6 +2629,28 @@ class EventContextInputPage(TypedDict, total=False):
     """The visited address's query string, `?plan=pro`; empty or absent when it has none."""
     title: NotRequired[str]
     referrer: NotRequired[str]
+
+
+class EventContextInputScreen(TypedDict, total=False):
+    """Mobile: the screen in points (iOS) or pixels (Android), and its scale."""
+
+    width: NotRequired[int]
+    height: NotRequired[int]
+    density: NotRequired[float]
+
+
+class EventContextLibraryInput(TypedDict, total=False):
+    name: NotRequired[str]
+    """`kirora-web`, `kirora-ios`, `kirora-node`."""
+    version: NotRequired[str]
+    """`1.4.0`."""
+
+
+class EventContextOsInput(TypedDict, total=False):
+    name: NotRequired[str]
+    """`iOS`, `Android`."""
+    version: NotRequired[str]
+    """`17.4.1`."""
 
 
 FieldError = TypedDict(
@@ -2443,9 +2679,9 @@ class FooterBlock(TypedDict, total=False):
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     unsubscribeLink: NotRequired[bool]
-    """False leaves out the unsubscribe link, for a transactional email (a receipt, a sign-in code). A marketing send adds the sender's own link anyway."""
+    """False leaves out the unsubscribe link, for a transactional email."""
     unsubscribeLabel: NotRequired[str]
-    """The words of the unsubscribe link, "Unsubscribe" by default. The link opens a page that also manages topic preferences, so "Unsubscribe or manage preferences" is accurate."""
+    """The words of the unsubscribe link, "Unsubscribe" by default."""
 
 
 @final
@@ -2460,9 +2696,9 @@ class FooterBlockInput(TypedDict, total=False):
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     unsubscribeLink: NotRequired[bool]
-    """False leaves out the unsubscribe link, for a transactional email (a receipt, a sign-in code). A marketing send adds the sender's own link anyway."""
+    """False leaves out the unsubscribe link, for a transactional email."""
     unsubscribeLabel: NotRequired[str]
-    """The words of the unsubscribe link, "Unsubscribe" by default. The link opens a page that also manages topic preferences, so "Unsubscribe or manage preferences" is accurate."""
+    """The words of the unsubscribe link, "Unsubscribe" by default."""
 
 
 GetSegmentSizeHistoryParams = TypedDict(
@@ -2486,18 +2722,19 @@ class HeaderBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     """The logo image's URL; without one, the brand kit's logo."""
     alt: NotRequired[str]
-    """The logo's alt text. Without `src` or a brand kit logo, it shows as a wordmark in the heading font; gallery samples set it to `{{ org.name }}`."""
+    """The logo's alt text."""
     width: NotRequired[Union[Literal["100%", "66%", "50%"], str]]
-    """A share of the row ("100%", "66%", "50%"), or a fixed width from "16px" to "600px", such as "120px" for a logo. Never wider than the row."""
+    """A share of the row ("100%", "50%"), or a fixed width from "16px" to "600px"."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
 
 
 @final
@@ -2510,18 +2747,19 @@ class HeaderBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     """The logo image's URL; without one, the brand kit's logo."""
     alt: NotRequired[str]
-    """The logo's alt text. Without `src` or a brand kit logo, it shows as a wordmark in the heading font; gallery samples set it to `{{ org.name }}`."""
+    """The logo's alt text."""
     width: NotRequired[Union[Literal["100%", "66%", "50%"], str]]
-    """A share of the row ("100%", "66%", "50%"), or a fixed width from "16px" to "600px", such as "120px" for a logo. Never wider than the row."""
+    """A share of the row ("100%", "50%"), or a fixed width from "16px" to "600px"."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
 
 
 @final
@@ -2534,9 +2772,9 @@ class HeadingBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     size: NotRequired[Literal["28px", "22px", "18px"]]
     align: NotRequired[Literal["left", "center", "right"]]
@@ -2554,9 +2792,9 @@ class HeadingBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     size: NotRequired[Literal["28px", "22px", "18px"]]
     align: NotRequired[Literal["left", "center", "right"]]
@@ -2574,9 +2812,9 @@ class HtmlBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
 
 
@@ -2590,9 +2828,9 @@ class HtmlBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
 
 
@@ -2601,7 +2839,7 @@ class HtmlSnapshotInput(TypedDict, total=False):
     kind: Required[Literal["html"]]
     """`html`: the whole email written as HTML."""
     html: Required[str]
-    """The whole email as HTML. Merge tags work as in a design; `{{unsubscribe_url}}` as a link's href places the unsubscribe link, which marketing sends otherwise get below the email, with the workspace postal address when the email does not show it."""
+    """The whole email as HTML. Merge tags work as in a design."""
     plainTextOverride: NotRequired[Optional[str]]
     """Plain text sent instead of the version generated from the HTML."""
 
@@ -2621,15 +2859,15 @@ class IdentifyContactInput(TypedDict, total=False):
     locale: NotRequired[Optional[str]]
     """BCP 47 tag (`fr`, `fr-CA`), stored canonical: the language the contact reads, and how merge tags format numbers, dates and money for them."""
     dates: NotRequired[ContactDatesInput]
-    """Named calendar dates, merged key by key; `null` removes one. A key held in `attributes` is refused with 400 `VALIDATION_ERROR` at `dates.<key>`: set it to `null` there in the same write to move it."""
+    """Named calendar dates, merged key by key; `null` removes one."""
     attributes: NotRequired[dict[str, Any]]
     """Custom attributes, merged key by key; `null` removes one. At most 50 keys and 16 KB."""
     consent: NotRequired[SetContactConsentInput]
     """Consent on each channel, and how the contact agreed."""
     topics: NotRequired[dict[str, TopicChoiceInput]]
-    """Topic choices keyed by topic id, at most 50, as `PUT /v1/contacts/{id}/topics/{topicId}` sets them: `{ "subscribed": true }` for every channel, or `{ "channels": { "email": … } }` per channel. Each change is recorded in consent changes with this request; an unknown topic id refuses the whole write with `VALIDATION_ERROR` at `topics.<id>`."""
+    """Topic choices keyed by topic id, set as `PUT /v1/contacts/{id}/topics/{topicId}` sets them."""
     lists: NotRequired[list[str]]
-    """Names of lists to add the contact to, up to 20, matched without case; a list the workspace lacks is created. Adds only: the contact stays in the lists it is already in."""
+    """Names of lists to add the contact to, matched without case; a list the workspace lacks is created."""
 
 
 class IdentifyContactsBatchInput(TypedDict, total=False):
@@ -2676,16 +2914,17 @@ class ImageBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     alt: NotRequired[str]
     width: NotRequired[Union[Literal["100%", "66%", "50%"], str]]
-    """A share of the row ("100%", "66%", "50%"), or a fixed width from "16px" to "600px", such as "120px" for a logo. Never wider than the row."""
+    """A share of the row ("100%", "50%"), or a fixed width from "16px" to "600px"."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
 
 
 @final
@@ -2698,16 +2937,17 @@ class ImageBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     alt: NotRequired[str]
     width: NotRequired[Union[Literal["100%", "66%", "50%"], str]]
-    """A share of the row ("100%", "66%", "50%"), or a fixed width from "16px" to "600px", such as "120px" for a logo. Never wider than the row."""
+    """A share of the row ("100%", "50%"), or a fixed width from "16px" to "600px"."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
 
 
 @final
@@ -2720,9 +2960,9 @@ class ImageGroupBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     count: NotRequired[Literal[2, 3]]
     images: NotRequired[list[ImageGroupBlockImage]]
 
@@ -2742,9 +2982,9 @@ class ImageGroupBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     count: NotRequired[Literal[2, 3]]
     images: NotRequired[list[ImageGroupBlockInputImage]]
 
@@ -2764,9 +3004,9 @@ class ImageTextBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     alt: NotRequired[str]
     text: NotRequired[str]
@@ -2784,9 +3024,9 @@ class ImageTextBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     alt: NotRequired[str]
     text: NotRequired[str]
@@ -2805,6 +3045,12 @@ class InstallationCondition(TypedDict, total=False):
     """Only devices of this push project; any when omitted."""
     platform: NotRequired[Literal["ios", "android", "web"]]
     """Only devices on this platform; any when omitted."""
+    locale: NotRequired[str]
+    """Only devices set to this language, as the device last reported it."""
+    appVersion: NotRequired[VersionComparison]
+    """Only devices whose app version, as last reported, compares so."""
+    osVersion: NotRequired[VersionComparison]
+    """Only devices whose operating system version, as last reported, compares so (`17.4` for iOS 17.4, `14` for Android 14). Devices that reported none never match."""
 
 
 @final
@@ -2818,6 +3064,12 @@ class InstallationConditionInput(TypedDict, total=False):
     """Only devices of this push project; any when omitted."""
     platform: NotRequired[Literal["ios", "android", "web"]]
     """Only devices on this platform; any when omitted."""
+    locale: NotRequired[str]
+    """Only devices set to this language, as the device last reported it."""
+    appVersion: NotRequired[VersionComparisonInput]
+    """Only devices whose app version, as last reported, compares so."""
+    osVersion: NotRequired[VersionComparisonInput]
+    """Only devices whose operating system version, as last reported, compares so (`17.4` for iOS 17.4, `14` for Android 14). Devices that reported none never match."""
 
 
 class List(TypedDict, total=False):
@@ -2838,9 +3090,9 @@ class ListBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
 
 
@@ -2854,9 +3106,9 @@ class ListBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
 
 
@@ -2885,7 +3137,7 @@ class ListCondition(TypedDict, total=False):
 
     type: Required[Literal["list"]]
     listIds: Required[list[str]]
-    """One list or several: with `member: true` in any of them, with `false` in none of them. Each must be one of the workspace's lists when the rules are saved."""
+    """One list or several: with `member: true` in any of them, with `false` in none of them."""
     member: Required[bool]
     """True for in the lists, false for not in them."""
 
@@ -2896,7 +3148,7 @@ class ListConditionInput(TypedDict, total=False):
 
     type: Required[Literal["list"]]
     listIds: Required[list[str]]
-    """One list or several: with `member: true` in any of them, with `false` in none of them. Each must be one of the workspace's lists when the rules are saved."""
+    """One list or several: with `member: true` in any of them, with `false` in none of them."""
     member: Required[bool]
     """True for in the lists, false for not in them."""
 
@@ -2964,11 +3216,27 @@ class ListContactsParams(TypedDict, total=False):
     listId: NotRequired[str]
     """Only members of this list."""
     segmentId: NotRequired[str]
-    """The segment's members as stored at its last background sweep, so a contact that matches only since then is not in it yet. For the live answer, list the segment's contacts (`GET /v1/segments/{id}/contacts`)."""
+    """Only the segment's members as stored at its last background sweep."""
+    rfmGroup: NotRequired[Literal["champions", "loyal", "cant_lose_them", "potential_loyalists", "new_customers", "need_attention", "about_to_sleep", "at_risk", "hibernating", "lost"]]
+    """Only customers the last scoring placed in this RFM group."""
+    emailLostAfter: NotRequired[Union[str, datetime]]
+    """Only contacts email lost at or after this time (inclusive): they withdrew email consent or were blocked, as audience growth's `lostContacts` counts them."""
+    emailLostBefore: NotRequired[Union[str, datetime]]
+    """Only contacts email lost before this time (exclusive)."""
+    pushDeviceLostAfter: NotRequired[Union[str, datetime]]
+    """Only contacts with a push device lost at or after this time (inclusive)."""
+    pushDeviceLostBefore: NotRequired[Union[str, datetime]]
+    """Only contacts with a push device lost before this time (exclusive)."""
+    emailLostReason: NotRequired[Literal["unsubscribed", "bounced", "complained", "blocked"]]
+    """Only contacts lost for this reason, as audience growth's `lost` splits them; with the two bounds, those lost for it in that time."""
     createdAfter: NotRequired[Union[str, datetime]]
     """Only contacts created at or after this time (inclusive)."""
     createdBefore: NotRequired[Union[str, datetime]]
     """Only contacts created before this time (exclusive)."""
+    recordSource: NotRequired[Literal["dashboard", "api", "sdk", "import", "form", "integration", "transactional", "unknown"]]
+    """Only contacts first added this way (`recordSource.kind`)."""
+    recordSourceId: NotRequired[str]
+    """With `recordSource`, only contacts added by this source (`recordSource.id`)."""
 
 
 class ListListsParams(TypedDict, total=False):
@@ -2991,7 +3259,7 @@ class ListMessagesParams(TypedDict, total=False):
     """Where the page starts: the previous page's `meta.pagination.nextCursor`. Omit it for the first page, and send the same filters with it."""
     status: NotRequired[Literal["queued", "sending", "skipped", "sent", "failed", "delivered", "bounced", "complained"]]
     """Only messages in this status."""
-    channel: NotRequired[Literal["email", "push"]]
+    channel: NotRequired[Literal["email", "push", "sms"]]
     """Only messages on this channel."""
     recipient: NotRequired[str]
     """The exact address the message went to."""
@@ -3013,6 +3281,10 @@ class ListMessagesParams(TypedDict, total=False):
     """`true`: handed to the provider, whatever happened after; `false`: never sent (queued, failed before sending or skipped)."""
     delivered: NotRequired[bool]
     """`true`: delivery was confirmed, even if a complaint or bounce came later; `false`: never confirmed."""
+    bounced: NotRequired[bool]
+    """`true`: a hard bounce was recorded, even if a complaint came later; `false`: none. A test send's acted-out bounce is no recorded bounce."""
+    complained: NotRequired[bool]
+    """`true`: a complaint was recorded; `false`: none. A test send's acted-out complaint is no recorded complaint."""
     opened: NotRequired[bool]
     """`true`: opened (or clicked) at least once; `false`: never."""
     clicked: NotRequired[bool]
@@ -3021,6 +3293,10 @@ class ListMessagesParams(TypedDict, total=False):
     """Only messages accepted at or after this time (inclusive)."""
     createdBefore: NotRequired[Union[str, datetime]]
     """Only messages accepted before this time (exclusive)."""
+    countedAfter: NotRequired[Union[str, datetime]]
+    """Only messages the send reports count at or after this time (inclusive)."""
+    countedBefore: NotRequired[Union[str, datetime]]
+    """Only messages the send reports count before this time (exclusive), in the same sense."""
 
 
 class ListPushInstallationsParams(TypedDict, total=False):
@@ -3074,10 +3350,14 @@ class ListSuppressionsParams(TypedDict, total=False):
     """How many items a page holds: 1 to 100, 20 by default."""
     cursor: NotRequired[str]
     """Where the page starts: the previous page's `meta.pagination.nextCursor`. Omit it for the first page, and send the same filters with it."""
+    channel: NotRequired[Literal["email", "sms"]]
+    """The list to read: `email` addresses (the default) or `sms` phones."""
     email: NotRequired[str]
-    """One address, matched trimmed and without case: is it blocked?"""
+    """One address, matched trimmed and without case: is it blocked? The `email` list only."""
+    phone: NotRequired[str]
+    """One phone, in E.164: is it blocked? The `sms` list only."""
     query: NotRequired[str]
-    """Case-insensitive part of the address."""
+    """Case-insensitive part of the address or phone."""
     reason: NotRequired[Literal["manual", "imported", "unsubscribed", "bounced", "complained", "complained_transactional"]]
     """Only blocks with this reason."""
     createdAfter: NotRequired[Union[str, datetime]]
@@ -3105,9 +3385,9 @@ class MenuBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     links: NotRequired[list[MenuBlockLink]]
     """The entries, left to right: at most 8 { label, href }."""
     align: NotRequired[Literal["left", "center", "right"]]
@@ -3126,9 +3406,9 @@ class MenuBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     links: NotRequired[list[MenuBlockInputLink]]
     """The entries, left to right: at most 8 { label, href }."""
     align: NotRequired[Literal["left", "center", "right"]]
@@ -3150,6 +3430,21 @@ class MenuBlockLink(TypedDict, total=False):
 class MergeContactInput(TypedDict, total=False):
     keep: Required[ContactIdentifierInput]
     """The contact to keep, named one way; the contact in the path merges into it and is deleted."""
+
+
+class MessageBounce(TypedDict, total=False):
+    occurredAt: Required[str]
+    """When it happened."""
+    type: Required[Literal["mailbox_not_found", "mailbox_full", "suppressed", "general"]]
+    """Why: `mailbox_not_found`, `mailbox_full`, `suppressed` (the provider refuses the address), or `general` for any other reason."""
+    detail: Required[Optional[str]]
+    """The receiving server's reply, such as `smtp; 550 5.1.1 user unknown`; null for a simulated bounce."""
+
+
+class MessageCopy(TypedDict, total=False):
+    kind: Required[Literal["cc", "bcc"]]
+    of: Required[str]
+    """The message it is a copy of."""
 
 
 class MessageLimitUse(TypedDict, total=False):
@@ -3182,18 +3477,25 @@ class OutboundMessage(TypedDict, total=False):
     """`marketing` (from `campaign` or `journey`) or `transactional` (neither)."""
     channel: Required[Channel]
     status: Required[MessageStatus]
+    """Where the message is in delivery."""
     campaign: Required[Optional[OutboundMessageCampaign]]
     """The campaign it came from; null for any other message."""
     journey: Required[Optional[OutboundMessageJourney]]
     """The journey it came from, deleted or not; null for any other message."""
     template: Required[Optional[OutboundMessageTemplate]]
     """The stored template and published version it was sent from; null for inline content."""
+    copy: Required[Optional[MessageCopy]]
+    """Set on a `cc` or `bcc` copy; null on the message itself."""
+    language: Required[Optional[str]]
+    """The translation an email went out in, by language tag (`translations` on its content); null for the main email, for push, and before it is sent."""
     contact: Required[Optional[OutboundMessageContact]]
     """Who it was for; null when the contact was deleted, or the message passed the retention period: it no longer names anyone."""
     recipientEmail: Required[Optional[str]]
-    """The email address the message went to, frozen at the first attempt; null until then, and for push."""
+    """The email address the message went to, frozen at the first attempt; null until then, and for push and SMS (`sms.recipientPhone`)."""
+    sms: NotRequired[OutboundSms]
+    """Set for an SMS; absent on email and push."""
     simulated: Required[bool]
-    """Sent to a reserved test address (`example.com` and the like): it passed every check a real send does but was never handed to the provider. Any outcome was simulated from the address, as `bounce@example.com` simulates a bounce."""
+    """Sent to a reserved test address, so it was never handed to the provider."""
     correlationId: Required[Optional[str]]
     """The reference a transactional send carried; null otherwise."""
     sendAt: Required[Optional[str]]
@@ -3205,31 +3507,24 @@ class OutboundMessage(TypedDict, total=False):
     openedAt: Required[Optional[str]]
     """First open, when tracked: a person's first open or click, or a machine's open while only a machine has opened it."""
     openedByMachine: Required[bool]
-    """Only a machine has opened it so far: a mail app fetched its images with no reader (Apple Mail Privacy Protection, Gmail's prefetch on delivery) or a mail security scanner checked it. A click or a later open by a person clears it."""
+    """Only a machine has opened it so far."""
     clickedAt: Required[Optional[str]]
     """A person's first click, when tracked."""
     clickedByMachine: Required[bool]
     """A machine followed one of its links: a mail security scanner checking it on delivery, a link preview. Such a click sets no `clickedAt` and sends no webhook."""
     complainedAt: Required[Optional[str]]
     """When the recipient marked it as spam (the first complaint); null for a simulated one."""
-    bounce: Required[Optional[OutboundMessageBounce]]
-    """The hard bounce: set when `status` is `bounced`; null otherwise. A soft bounce is a `failure` with reason `transient_bounce`."""
+    bounce: Required[Optional[MessageBounce]]
+    """The hard bounce: set when `status` is `bounced`; null otherwise. A soft bounce is a failure with reason `transient_bounce`."""
+    openTracked: Required[Optional[bool]]
+    """Whether the email carried the open pixel."""
+    clickTracked: Required[Optional[bool]]
+    """Whether the email carried click redirects, for the same reasons as `openTracked`."""
     failure: Required[Optional[OutboundMessageFailure]]
     """Set when `status` is `failed`; null otherwise."""
     skip: Required[Optional[OutboundMessageSkip]]
     """Set when `status` is `skipped`; null otherwise."""
     createdAt: Required[str]
-
-
-class OutboundMessageBounce(TypedDict, total=False):
-    """The hard bounce: set when `status` is `bounced`; null otherwise. A soft bounce is a `failure` with reason `transient_bounce`."""
-
-    occurredAt: Required[str]
-    """When it happened."""
-    type: Required[Literal["mailbox_not_found", "mailbox_full", "suppressed", "general"]]
-    """Why: `mailbox_not_found`, `mailbox_full`, `suppressed` (the provider refuses the address), or `general` for any other reason."""
-    detail: Required[Optional[str]]
-    """The receiving server's reply, such as `smtp; 550 5.1.1 user unknown`; null for a simulated bounce."""
 
 
 class OutboundMessageCampaign(TypedDict, total=False):
@@ -3259,7 +3554,7 @@ class OutboundMessageFailure(TypedDict, total=False):
     occurredAt: Required[str]
     """When it happened."""
     reason: Required[str]
-    """Why sending broke, such as `provider_rejected` (the provider refused the content) or `transient_bounce`. `not_sent`: a problem on Kirora's side stopped it; nothing in your content, audience or setup caused it, and Kirora is alerted. In rare cases the provider may have delivered it before the problem."""
+    """Why sending broke, such as `provider_rejected` or `transient_bounce`."""
 
 
 class OutboundMessageJourney(TypedDict, total=False):
@@ -3283,7 +3578,7 @@ class OutboundMessageSkip(TypedDict, total=False):
     occurredAt: Required[str]
     """When it happened."""
     reason: Required[str]
-    """Which guard stopped it before sending, such as `suppressed`, `consent_missing` or `cancelled`; `fallback_not_needed`: a transactional `fallbackOrder` fallback whose first channel arrived; `plan_limit_reached`: a fallback the plan had no room for when it was due."""
+    """Which guard stopped it before sending, such as `suppressed`, `consent_missing` or `cancelled`."""
     suppressionReason: Required[Optional[Literal["manual", "imported", "unsubscribed", "bounced", "complained", "complained_transactional"]]]
     """With `suppressed`: why the address is blocked: `unsubscribed`, `bounced`, `complained`, `complained_transactional`, `manual` or `imported`. Null otherwise."""
 
@@ -3293,6 +3588,21 @@ class OutboundMessageTemplate(TypedDict, total=False):
 
     id: Required[str]
     version: Required[int]
+
+
+class OutboundSms(TypedDict, total=False):
+    recipientPhone: Required[Optional[str]]
+    """The phone the SMS went to, in E.164: the contact's phone at the latest attempt; null until the first, and once the contact is deleted."""
+    senderId: Required[Optional[str]]
+    """The sender it went out from: a group's member, never the group; null until the first attempt."""
+    segments: Required[Optional[int]]
+    """The segments the rendered text takes, each billed by the provider as one SMS; null until the first attempt."""
+    repliedAt: Required[Optional[str]]
+    """When the contact first replied, within 72 hours; opt-out words are not replies."""
+    providerErrorCode: Required[Optional[str]]
+    """The provider's own error code for a failure or bounce; null otherwise."""
+    providerErrorText: Required[Optional[str]]
+    """The provider's error code in plain words, where Kirora knows it; null otherwise."""
 
 
 class Pagination(TypedDict, total=False):
@@ -3310,15 +3620,16 @@ class ProductBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     weight: NotRequired[Literal["regular", "bold"]]
     """The name and price in bold (the default) or regular weight."""
     text: NotRequired[str]
     text2: NotRequired[str]
     desc: NotRequired[str]
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
     src: NotRequired[str]
     alt: NotRequired[str]
 
@@ -3333,15 +3644,16 @@ class ProductBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     weight: NotRequired[Literal["regular", "bold"]]
     """The name and price in bold (the default) or regular weight."""
     text: NotRequired[str]
     text2: NotRequired[str]
     desc: NotRequired[str]
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
     src: NotRequired[str]
     alt: NotRequired[str]
 
@@ -3398,7 +3710,35 @@ class PushInstallation(TypedDict, total=False):
     """When the device last registered or refreshed."""
     sdk: Required[Optional[str]]
     """The Kirora SDK and version that last registered it; null from a server."""
+    appVersion: Required[Optional[str]]
+    """The app's version, as last registered."""
+    osVersion: Required[Optional[str]]
+    """The OS version, as last registered."""
+    locale: Required[Optional[str]]
+    """The device's language, as last registered."""
+    timezone: Required[Optional[str]]
+    """The device's time zone, as last registered."""
     createdAt: Required[str]
+
+
+PushTranslations = dict[str, "PushTranslationsValue"]
+
+
+PushTranslationsInput = dict[str, "PushTranslationsInputValue"]
+
+
+class PushTranslationsInputValue(TypedDict, total=False):
+    title: NotRequired[str]
+    """The notification title (up to 100 characters)."""
+    body: NotRequired[str]
+    """The notification text (up to 500 characters)."""
+
+
+class PushTranslationsValue(TypedDict, total=False):
+    title: NotRequired[str]
+    """The notification title (up to 100 characters)."""
+    body: NotRequired[str]
+    """The notification text (up to 500 characters)."""
 
 
 @final
@@ -3411,9 +3751,9 @@ class QuoteBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     text2: NotRequired[str]
 
@@ -3428,9 +3768,9 @@ class QuoteBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     text2: NotRequired[str]
 
@@ -3446,11 +3786,19 @@ class RegisterPushInstallationInputNativeToken(TypedDict, total=False):
     """The push app the device registers with."""
     externalInstallationId: Required[str]
     """Your own stable id for the device; registering it again updates it."""
+    appVersion: NotRequired[str]
+    """The app's version string, such as `2.4.0`. Not sent from the web."""
+    osVersion: NotRequired[str]
+    """The operating system version, such as `17.4.1`. Not sent from the web."""
+    locale: NotRequired[str]
+    """The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-…`) are dropped."""
+    timezone: NotRequired[str]
+    """The device's IANA time zone, such as `Europe/London`."""
     permission: Required[Literal["granted", "denied"]]
     """Whether the user allowed notifications; only `granted` devices receive."""
-    targetKind: Required[Literal["apns_token", "fcm_token"]]
+    targetKind: Required[Literal["apns_token", "fcm_token", "firebase_installation_id"]]
     target: Required[str]
-    """The device token from APNs or FCM."""
+    """The APNs device token, the FCM registration token, or the Firebase installation ID that Firebase Messaging's `register()` reports."""
 
 
 @final
@@ -3461,6 +3809,14 @@ class RegisterPushInstallationInputPermissionDenied(TypedDict, total=False):
     """The push app the device registers with."""
     externalInstallationId: Required[str]
     """Your own stable id for the device; registering it again updates it."""
+    appVersion: NotRequired[str]
+    """The app's version string, such as `2.4.0`. Not sent from the web."""
+    osVersion: NotRequired[str]
+    """The operating system version, such as `17.4.1`. Not sent from the web."""
+    locale: NotRequired[str]
+    """The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-…`) are dropped."""
+    timezone: NotRequired[str]
+    """The device's IANA time zone, such as `Europe/London`."""
     permission: Required[Literal["denied"]]
     lastSeenAt: Required[str]
     """When the device last reported this state."""
@@ -3474,6 +3830,14 @@ class RegisterPushInstallationInputWebPushSubscription(TypedDict, total=False):
     """The push app the device registers with."""
     externalInstallationId: Required[str]
     """Your own stable id for the device; registering it again updates it."""
+    appVersion: NotRequired[str]
+    """The app's version string, such as `2.4.0`. Not sent from the web."""
+    osVersion: NotRequired[str]
+    """The operating system version, such as `17.4.1`. Not sent from the web."""
+    locale: NotRequired[str]
+    """The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-…`) are dropped."""
+    timezone: NotRequired[str]
+    """The device's IANA time zone, such as `Europe/London`."""
     permission: Required[Literal["granted", "denied"]]
     """Whether the user allowed notifications; only `granted` devices receive."""
     targetKind: Required[Literal["web_push_subscription"]]
@@ -3511,9 +3875,9 @@ class RepeatBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     list: Required[str]
     """The list to repeat over: `event.properties.<name>` (a journey's event, or a transactional send's `data`) or `contact.attributes.<name>`."""
     limit: NotRequired[int]
@@ -3531,9 +3895,9 @@ class RepeatBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     list: Required[str]
     """The list to repeat over: `event.properties.<name>` (a journey's event, or a transactional send's `data`) or `contact.attributes.<name>`."""
     limit: NotRequired[int]
@@ -3559,11 +3923,11 @@ class ScheduleCampaignInputLocalTime(TypedDict, total=False):
 
     type: Required[Literal["local_time"]]
     localDateTime: Required[str]
-    """The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock. It may already have passed in some timezones, not in all."""
+    """The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock."""
     timezoneIfUnknown: NotRequired[str]
     """The IANA timezone for contacts without one; omit it for the workspace's."""
     ifTimeHasPassed: NotRequired[Literal["send_now", "skip", "next_day"]]
-    """Where the time has already gone when it is scheduled: `send_now` sends there at once, `next_day` at the same time the next day, and `skip` leaves those contacts out (skipped with `local_time_passed`)."""
+    """What happens to contacts whose scheduled time has already gone."""
 
 
 @final
@@ -3576,11 +3940,11 @@ class SectionBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     backgroundImage: NotRequired[str]
-    """A photo behind the section's blocks, covering the box. Needs `style.backgroundColor`, which Outlook for Windows and clients with images off show instead, and which text is made readable on."""
+    """A photo behind the section's blocks, covering the box."""
     blocks: Required[list[EmailBlock]]
     """The section's child blocks, drawn inside its box."""
 
@@ -3595,11 +3959,11 @@ class SectionBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     backgroundImage: NotRequired[str]
-    """A photo behind the section's blocks, covering the box. Needs `style.backgroundColor`, which Outlook for Windows and clients with images off show instead, and which text is made readable on."""
+    """A photo behind the section's blocks, covering the box."""
     blocks: Required[list[EmailBlockInput]]
     """The section's child blocks, drawn inside its box."""
 
@@ -3610,7 +3974,7 @@ class Segment(TypedDict, total=False):
     description: Required[Optional[str]]
     rules: Required[SegmentRules]
     memberCount: Required[Optional[int]]
-    """Contacts in the stored membership, exact, from the background evaluation that runs about every 15 minutes; null until first counted, and again for a moment after the rules change."""
+    """Contacts in the stored membership, exact, from the background evaluation."""
     memberCountedAt: Required[Optional[str]]
     """When `memberCount` was taken."""
     tags: Required[list[str]]
@@ -3660,6 +4024,8 @@ class SegmentPreviewResultReach(TypedDict, total=False):
     """Of those counted, how many marketing email can reach: consent, an address, no suppression. A campaign's topic and sender can narrow it further."""
     push: Required[int]
     """Of those counted, how many marketing push can reach: consent, no suppression, a device that accepts notifications."""
+    sms: Required[int]
+    """Of those counted, how many marketing SMS can reach: consent, a phone, no suppression."""
 
 
 SegmentRuleGroup = Union["SegmentRuleGroupMatchAll", "SegmentRuleGroupMatchAny"]
@@ -3805,7 +4171,9 @@ class SendTransactionalBatchResultEntryAccepted(TypedDict, total=False):
     """True when this key had already been accepted; nothing new was sent."""
     messages: Required[list[TransactionalMessage]]
     skippedChannels: Required[list[TransactionalSkippedChannel]]
-    """Channels given that were not sent, each with the reason: the contact cannot receive it, or the plan has no room for it."""
+    """Channels given that were not sent, each with the reason."""
+    skippedCopies: Required[list[TransactionalSkippedCopy]]
+    """`cc` or `bcc` addresses that got no copy, each with the reason."""
 
 
 @final
@@ -3830,19 +4198,21 @@ class SendTransactionalInput(TypedDict, total=False):
     to: Required[TransactionalRecipientInput]
     """Who receives it."""
     data: NotRequired[dict[str, Any]]
-    """Values the content reads as `{{ data.<key> }}`: a stored template, inline email and the push `title` and `body` alike."""
+    """Values the content reads as `{{ data.<key> }}`: a stored template, inline email, the push `title` and `body` and the SMS `body` alike."""
     sensitive: NotRequired[bool]
-    """Set when the message carries a secret (a reset link, a one-time code): its content is kept only while the message is queued or sending, and removed once sending finishes, whatever the workspace's retention says."""
+    """Set when the message carries a secret."""
     correlationId: NotRequired[str]
     """Your own reference for this send, echoed on its webhooks and its read."""
     email: NotRequired[Union[SendTransactionalInputEmailStoredTemplate, SendTransactionalInputEmailInlineContent]]
-    """Inline (`subject`, `from`, `html`), or a stored template by `template`; either may carry `attachments`, `threading` and `tracking`."""
+    """Inline (`subject`, `from`, `html`), or a stored template by `template`; either may carry `attachments`, `threading`, `tracking`, `cc` and `bcc`."""
     push: NotRequired[TransactionalPushInput]
-    """A push notification to the contact's devices. Give `push`, `email`, or both."""
+    """A push notification to the contact's devices. Give `email`, `push`, `sms`, or several."""
+    sms: NotRequired[TransactionalSmsContentInput]
+    """A text message to the contact's phone, from the workspace's connected SMS provider."""
     sendAt: NotRequired[str]
-    """When to send, up to 90 days ahead, with its UTC offset. Suppression and push reachability are checked when the request is accepted and again when it goes. A `fallbackOrder` fallback keeps this time but goes only after the message before it fails, is skipped or bounces."""
-    fallbackOrder: NotRequired[list[Literal["email", "push"]]]
-    """With both `push` and `email`, each once, in the order to try them: the first the contact can receive is sent, and the next only if it fails, is skipped or bounces. Left out, each channel the contact can receive is sent."""
+    """When to send, up to 90 days ahead, with its UTC offset."""
+    fallbackOrder: NotRequired[list[Literal["email", "push", "sms"]]]
+    """The channels to try, each once, in order."""
 
 
 SendTransactionalInputEmailInlineContent = TypedDict(
@@ -3857,6 +4227,9 @@ SendTransactionalInputEmailInlineContent = TypedDict(
         "attachments": NotRequired[list["EmailAttachmentInput"]],
         "threading": NotRequired["EmailThreadingInput"],
         "tracking": NotRequired["TransactionalEmailTrackingInput"],
+        "cc": NotRequired[list[str]],
+        "bcc": NotRequired[list[str]],
+        "mergeTags": NotRequired[bool],
     },
     total=False,
 )
@@ -3867,6 +4240,7 @@ SendTransactionalInputEmailStoredTemplate = TypedDict(
     "SendTransactionalInputEmailStoredTemplate",
     {
         "template": Required[str],
+        "language": NotRequired[str],
         "subject": NotRequired[str],
         "previewText": NotRequired[str],
         "from": NotRequired[str],
@@ -3874,6 +4248,8 @@ SendTransactionalInputEmailStoredTemplate = TypedDict(
         "attachments": NotRequired[list["EmailAttachmentInput"]],
         "threading": NotRequired["EmailThreadingInput"],
         "tracking": NotRequired["TransactionalEmailTrackingInput"],
+        "cc": NotRequired[list[str]],
+        "bcc": NotRequired[list[str]],
     },
     total=False,
 )
@@ -3893,8 +4269,10 @@ class SetContactConsentInput(TypedDict, total=False):
     """Consent to email. Omitted, the current value is kept."""
     push: NotRequired[bool]
     """Consent to push. Omitted, the current value is kept."""
+    sms: NotRequired[bool]
+    """Consent to marketing SMS; omitted, the current value is kept."""
     statement: NotRequired[ConsentStatementInput]
-    """How the contact agreed, recorded as the proof of any consent this request grants. Required when it grants consent on a channel or (on identify) a topic, else 400 `VALIDATION_ERROR` at `consent.statement`; withdrawing needs none."""
+    """How the contact agreed, recorded as the proof of any consent this request grants."""
 
 
 class SetContactTopicInput(TypedDict, total=False):
@@ -3914,9 +4292,9 @@ class SharedBlockReference(TypedDict, total=False):
     style: NotRequired[EmailBlockStyle]
     """Visual overrides for this block, such as colours, font and spacing."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     sharedBlockId: Required[str]
     """The workspace's shared block placed here, by reference."""
     override: NotRequired[list[EmailBlock]]
@@ -3931,13 +4309,86 @@ class SharedBlockReferenceInput(TypedDict, total=False):
     style: NotRequired[EmailBlockStyleInput]
     """Visual overrides for this block, such as colours, font and spacing."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     sharedBlockId: Required[str]
     """The workspace's shared block placed here, by reference."""
     override: NotRequired[list[EmailBlockInput]]
     """Edited here only: these blocks render instead of the shared content. Omit to follow the shared block."""
+
+
+class SmsBlocker(TypedDict, total=False):
+    code: Required[Literal["draft_incomplete", "sms_not_connected", "no_eligible_recipients"]]
+    """What blocks it, for code to branch on."""
+    message: Required[str]
+    """What to do about it, for the person or agent fixing it."""
+    field: NotRequired[str]
+    """With `draft_incomplete`: the field still missing, such as `subject`."""
+
+
+class SmsCampaignEstimate(TypedDict, total=False):
+    segmentsPerMessage: Required[int]
+    """Segments one message takes."""
+    segments: Required[int]
+    """`segmentsPerMessage` times the eligible recipients: about what the provider will bill."""
+    waitingForSendingHours: Required[int]
+    """Recipients outside their SMS sending hours (the workspace's, else the defaults) when the campaign goes: their SMS waits until the hours open."""
+    connections: Required[list[SmsCampaignEstimateConnection]]
+    """Per connection the campaign can send through."""
+
+
+class SmsCampaignEstimateConnection(TypedDict, total=False):
+    connectionId: Required[str]
+    recipients: Required[int]
+    """Eligible recipients expected to go through this connection's senders. A sender group picks its member by the contact's country."""
+    balance: Required[SmsProviderBalance]
+    """The provider balance, read at most every 5 minutes, or why it could not be read."""
+
+
+@final
+class SmsEligibility(TypedDict, total=False):
+    """SMS channel"""
+
+    channel: Required[Literal["sms"]]
+    eligibleRecipientCount: Required[int]
+    """Contacts reachable on this channel after the exclusions: the number a send is sized by."""
+    blockers: Required[list[SmsBlocker]]
+    """What stops the SMS channel sending."""
+    excluded: Required[SmsEligibilityExcluded]
+    """Contacts left out of the audience, by reason."""
+    estimate: Required[Optional[SmsCampaignEstimate]]
+    """An estimate, never a reservation: the segments, and per connection its recipients and provider balance."""
+
+
+class SmsEligibilityExcluded(TypedDict, total=False):
+    """Contacts left out of the audience, by reason."""
+
+    consentMissing: Required[int]
+    """Contacts without SMS consent."""
+    topicUnsubscribed: Required[int]
+    """Always 0: SMS has no topics, so a topic does not narrow who gets it."""
+    suppressed: Required[int]
+    """Contacts whose SMS is blocked: they opted out, or their number is unsendable."""
+    missingPhone: Required[int]
+    """Contacts with no phone number."""
+
+
+SmsProviderBalance = Union["SmsProviderBalanceByAmount", "SmsProviderBalanceByUnavailable"]
+
+
+@final
+class SmsProviderBalanceByAmount(TypedDict, total=False):
+    amount: Required[str]
+    """A decimal string, in the provider's currency."""
+    currency: Required[str]
+    checkedAt: Required[str]
+
+
+@final
+class SmsProviderBalanceByUnavailable(TypedDict, total=False):
+    unavailable: Required[str]
+    """Why the balance could not be read."""
 
 
 @final
@@ -3950,15 +4401,15 @@ class SocialBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     links: NotRequired[list[SocialBlockLink]]
     """The profiles to show; without any, the brand kit's social links."""
     display: NotRequired[Literal["icons", "both", "text"]]
-    """Each link as its network's icon (the default), the icon and its label, or the label alone. The network is read from the link's address; any other address shows a globe."""
+    """Whether each link shows as its network's icon (the default), the icon and its label, or the label alone."""
     iconStyle: NotRequired[Literal["color", "dark", "light"]]
     """Icons in each network's colour (the default), near-black, or white for a dark background."""
 
@@ -3973,15 +4424,15 @@ class SocialBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
     links: NotRequired[list[SocialBlockInputLink]]
     """The profiles to show; without any, the brand kit's social links."""
     display: NotRequired[Literal["icons", "both", "text"]]
-    """Each link as its network's icon (the default), the icon and its label, or the label alone. The network is read from the link's address; any other address shows a globe."""
+    """Whether each link shows as its network's icon (the default), the icon and its label, or the label alone."""
     iconStyle: NotRequired[Literal["color", "dark", "light"]]
     """Icons in each network's colour (the default), near-black, or white for a dark background."""
 
@@ -4006,9 +4457,9 @@ class SpacerBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     size: NotRequired[str]
     """The height, from "4px" to "200px"."""
 
@@ -4023,26 +4474,27 @@ class SpacerBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     size: NotRequired[str]
     """The height, from "4px" to "200px"."""
 
 
 class Suppression(TypedDict, total=False):
     id: Required[str]
-    channel: Required[Literal["email"]]
+    channel: Required[Literal["email", "sms"]]
     address: Required[str]
+    """The email address, or for `sms` the phone in E.164."""
     reason: Required[SuppressionReason]
-    """Why the address is blocked: `manual` (blocked by a person), `imported` (added through `addSuppressions`), `unsubscribed`, `bounced`, `complained` (marked as spam on marketing mail) or `complained_transactional` (marked as spam on a transactional message)."""
+    """Why the address is blocked."""
     removable: Required[bool]
     """True for `manual` and `imported`; bounces, complaints and unsubscribes cannot be removed."""
     createdAt: Required[str]
 
 
 SuppressionReason = Literal["manual", "imported", "unsubscribed", "bounced", "complained", "complained_transactional"]
-"""Why the address is blocked: `manual` (blocked by a person), `imported` (added through `addSuppressions`), `unsubscribed`, `bounced`, `complained` (marked as spam on marketing mail) or `complained_transactional` (marked as spam on a transactional message)."""
+"""Why the address is blocked."""
 
 
 TemplateSnapshotInput = Union["DesignSnapshotInput", "HtmlSnapshotInput"]
@@ -4059,9 +4511,9 @@ class TextBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
@@ -4077,9 +4529,9 @@ class TextBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     text: NotRequired[str]
     align: NotRequired[Literal["left", "center", "right"]]
     """When unset, headings, text, buttons and boxed text start from the reading side (left, or right in a right-to-left language); other blocks centre."""
@@ -4099,7 +4551,7 @@ class TopicCondition(TypedDict, total=False):
     type: Required[Literal["topic"]]
     topicId: Required[str]
     """One of the workspace's topics when the rules are saved."""
-    channel: NotRequired[Literal["email", "push"]]
+    channel: NotRequired[Literal["email", "push", "sms"]]
     """Reads the contact's choice for this channel, which overrides their topic-wide choice. Without it, the rule reads the topic-wide choice, which a contact's `subscribed` shows."""
     subscribed: Required[bool]
     """True for contacts the topic reaches, false for those it does not."""
@@ -4112,7 +4564,7 @@ class TopicConditionInput(TypedDict, total=False):
     type: Required[Literal["topic"]]
     topicId: Required[str]
     """One of the workspace's topics when the rules are saved."""
-    channel: NotRequired[Literal["email", "push"]]
+    channel: NotRequired[Literal["email", "push", "sms"]]
     """Reads the contact's choice for this channel, which overrides their topic-wide choice. Without it, the rule reads the topic-wide choice, which a contact's `subscribed` shows."""
     subscribed: Required[bool]
     """True for contacts the topic reaches, false for those it does not."""
@@ -4128,7 +4580,7 @@ class TrackEventInputByContactId(TypedDict, total=False):
     contactId: Required[str]
     """Kirora's id for the contact."""
     name: Required[str]
-    """Case-sensitive, up to 128 characters once leading and trailing spaces are removed. `contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."""
+    """Case-sensitive, up to 128 characters once leading and trailing spaces are removed."""
     properties: NotRequired[dict[str, Any]]
     """Free-form details of the event; at most 16 KB, keys up to 64 characters, `products` up to 250 lines."""
     occurredAt: NotRequired[str]
@@ -4144,7 +4596,7 @@ class TrackEventInputByEmail(TypedDict, total=False):
     email: Required[str]
     """The contact's email address, matched trimmed and without case."""
     name: Required[str]
-    """Case-sensitive, up to 128 characters once leading and trailing spaces are removed. `contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."""
+    """Case-sensitive, up to 128 characters once leading and trailing spaces are removed."""
     properties: NotRequired[dict[str, Any]]
     """Free-form details of the event; at most 16 KB, keys up to 64 characters, `products` up to 250 lines."""
     occurredAt: NotRequired[str]
@@ -4160,7 +4612,7 @@ class TrackEventInputByExternalId(TypedDict, total=False):
     externalId: Required[str]
     """Your own id for the contact, as set with identify."""
     name: Required[str]
-    """Case-sensitive, up to 128 characters once leading and trailing spaces are removed. `contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."""
+    """Case-sensitive, up to 128 characters once leading and trailing spaces are removed."""
     properties: NotRequired[dict[str, Any]]
     """Free-form details of the event; at most 16 KB, keys up to 64 characters, `products` up to 250 lines."""
     occurredAt: NotRequired[str]
@@ -4171,7 +4623,7 @@ class TrackEventInputByExternalId(TypedDict, total=False):
 
 class TrackEventsBatchEntry(TypedDict, total=False):
     idempotencyKey: NotRequired[str]
-    """As the `Idempotency-Key` header of a single track: one per event you mean. Optional, but without one a retried entry records the event again."""
+    """As the `Idempotency-Key` header of a single track: one per event you mean."""
     event: Required[TrackEventInput]
 
 
@@ -4215,7 +4667,7 @@ class TrackedEvent(TypedDict, total=False):
     id: Required[str]
     occurredAt: Required[str]
     expiresAt: Required[str]
-    """When retention deletes it: when it happened plus the days the plan kept events when it was stored. Fixed: a plan change moves only later events."""
+    """When retention deletes the event."""
 
 
 class TransactionalEmailTrackingInput(TypedDict, total=False):
@@ -4227,7 +4679,7 @@ class TransactionalEmailTrackingInput(TypedDict, total=False):
 
 class TransactionalMessage(TypedDict, total=False):
     id: Required[str]
-    channel: Required[Literal["email", "push"]]
+    channel: Required[Literal["email", "push", "sms"]]
     status: Required[Literal["queued", "sending", "skipped", "sent", "failed", "delivered", "bounced", "complained"]]
     correlationId: Required[Optional[str]]
     """The `correlationId` given when it was sent, if any."""
@@ -4235,7 +4687,9 @@ class TransactionalMessage(TypedDict, total=False):
     sendAt: Required[Optional[str]]
     """When a timed message goes out; null when it went at once."""
     fallbackFor: Required[Optional[str]]
-    """With `fallbackOrder`: the message this one stands in for. It waits as `queued` until that one ends: sent when it failed, was skipped or bounced, else skipped with reason `fallback_not_needed`. Null otherwise."""
+    """With `fallbackOrder`: the message this one stands in for."""
+    copy: Required[Optional[MessageCopy]]
+    """Set on a `cc` or `bcc` copy; null on the message itself."""
 
 
 class TransactionalPushInput(TypedDict, total=False):
@@ -4252,7 +4706,7 @@ class TransactionalPushInput(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[TransactionalPushInputButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -4262,9 +4716,11 @@ class TransactionalPushInput(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
+    translations: NotRequired[PushTranslationsInput]
+    """The title and body in other languages, keyed by language tag."""
     overrides: NotRequired[TransactionalPushInputOverrides]
-    """Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS."""
+    """Fields that differ on one platform, each replacing the shared one there."""
     pushProjectId: NotRequired[str]
     """Reaches the contact's devices on every app of the project. Needed only when the workspace has more than one push project."""
 
@@ -4277,7 +4733,7 @@ class TransactionalPushInputButton(TypedDict, total=False):
 
 
 class TransactionalPushInputOverrides(TypedDict, total=False):
-    """Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS."""
+    """Fields that differ on one platform, each replacing the shared one there."""
 
     ios: NotRequired[TransactionalPushInputOverridesIos]
     """Replaces shared fields on iOS."""
@@ -4302,7 +4758,7 @@ class TransactionalPushInputOverridesAndroid(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[TransactionalPushInputOverridesAndroidButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -4312,9 +4768,9 @@ class TransactionalPushInputOverridesAndroid(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
     channelId: NotRequired[str]
-    """The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders."""
+    """The Android notification channel to post in."""
 
 
 class TransactionalPushInputOverridesAndroidButton(TypedDict, total=False):
@@ -4339,7 +4795,7 @@ class TransactionalPushInputOverridesIos(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[TransactionalPushInputOverridesIosButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -4349,7 +4805,7 @@ class TransactionalPushInputOverridesIos(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
     interruptionLevel: NotRequired[Literal["passive", "active", "time-sensitive"]]
     """How iOS presents it: `passive` arrives silently, `time-sensitive` can break through Focus when the user allows it, and needs the app's Time Sensitive Notifications capability."""
     threadId: NotRequired[str]
@@ -4379,7 +4835,7 @@ class TransactionalPushInputOverridesWeb(TypedDict, total=False):
     data: NotRequired[dict[str, str]]
     """Up to 10 string key-value pairs passed to the app untouched, for deep links and in-app routing."""
     buttons: NotRequired[list[TransactionalPushInputOverridesWebButton]]
-    """Up to 2 action buttons."""
+    """Up to 2 action buttons. iPhones show them through a notification service extension."""
     collapseKey: NotRequired[str]
     """A newer notification with the same key replaces the older one on the device."""
     sound: NotRequired[str]
@@ -4389,7 +4845,7 @@ class TransactionalPushInputOverridesWeb(TypedDict, total=False):
     ttl: NotRequired[DurationOrZeroInput]
     """How long a provider keeps trying an offline device, up to 28 days; zero delivers now or never. Defaults to one day."""
     urgency: NotRequired[Literal["high", "normal"]]
-    """`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`."""
+    """How urgently to deliver: `high` (the default) or `normal`."""
 
 
 class TransactionalPushInputOverridesWebButton(TypedDict, total=False):
@@ -4399,7 +4855,7 @@ class TransactionalPushInputOverridesWebButton(TypedDict, total=False):
     """The HTTPS page the button opens."""
 
 
-TransactionalRecipientInput = Union["TransactionalRecipientInputByContactId", "TransactionalRecipientInputByExternalId", "TransactionalRecipientInputByEmail"]
+TransactionalRecipientInput = Union["TransactionalRecipientInputByContactId", "TransactionalRecipientInputByExternalId", "TransactionalRecipientInputByEmail", "TransactionalRecipientInputByPhone"]
 
 
 @final
@@ -4426,17 +4882,42 @@ class TransactionalRecipientInputByExternalId(TypedDict, total=False):
     """Your own id for an existing contact, as set with identify."""
 
 
+@final
+class TransactionalRecipientInputByPhone(TypedDict, total=False):
+    """By phone"""
+
+    phone: Required[str]
+    """The recipient's phone, in E.164 form."""
+
+
 class TransactionalSendResult(TypedDict, total=False):
     messages: Required[list[TransactionalMessage]]
     skippedChannels: Required[list[TransactionalSkippedChannel]]
-    """Channels given that were not sent, each with the reason: the contact cannot receive it, or the plan has no room for it."""
+    """Channels given that were not sent, each with the reason."""
+    skippedCopies: Required[list[TransactionalSkippedCopy]]
+    """`cc` or `bcc` addresses that got no copy, each with the reason."""
 
 
 class TransactionalSkippedChannel(TypedDict, total=False):
-    channel: Required[Literal["email", "push"]]
+    channel: Required[Literal["email", "push", "sms"]]
     code: Required[str]
     """Its error code, such as `SUPPRESSED`."""
     message: Required[str]
+
+
+class TransactionalSkippedCopy(TypedDict, total=False):
+    email: Required[str]
+    kind: Required[Literal["cc", "bcc"]]
+    code: Required[str]
+    """Its error code, such as `SUPPRESSED`."""
+    message: Required[str]
+
+
+class TransactionalSmsContentInput(TypedDict, total=False):
+    senderId: NotRequired[str]
+    """The SMS sender or sender group. Needed only when the workspace has more than one."""
+    body: Required[str]
+    """The text, with the same `{{ … }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."""
 
 
 class TriggerCampaignInput(TypedDict, total=False):
@@ -4467,7 +4948,7 @@ class UpdateContactInput(TypedDict, total=False):
     locale: NotRequired[Optional[str]]
     """BCP 47 tag (`fr`, `fr-CA`), stored canonical: the language the contact reads, and how merge tags format numbers, dates and money for them."""
     dates: NotRequired[ContactDatesInput]
-    """Named calendar dates, merged key by key; `null` removes one. A key held in `attributes` is refused with 400 `VALIDATION_ERROR` at `dates.<key>`: set it to `null` there in the same write to move it."""
+    """Named calendar dates, merged key by key; `null` removes one."""
     attributes: NotRequired[dict[str, Any]]
     """Custom attributes, merged key by key; `null` removes one. At most 50 keys and 16 KB."""
     consent: NotRequired[SetContactConsentInput]
@@ -4497,6 +4978,28 @@ class UpdateWorkspaceInput(TypedDict, total=False):
     """Two-letter ISO 3166-1 country code."""
     timezone: NotRequired[str]
     """IANA timezone, such as `Europe/Berlin`."""
+    currency: NotRequired[str]
+    """ISO 4217; changing it reconverts every revenue total."""
+    website: NotRequired[Optional[str]]
+    """The business's website."""
+    mailKind: NotRequired[Optional[Literal["marketing", "transactional", "both"]]]
+    """What the workspace sends."""
+    contactOptIn: NotRequired[Optional[str]]
+    """How its contacts agreed to hear from it: a signup form, checkout, an app."""
+
+
+class VersionComparison(TypedDict, total=False):
+    operator: Required[Literal["lt", "gte", "equals"]]
+    """`lt`: older than `version`; `gte`: this version or newer; `equals`: this one."""
+    version: Required[str]
+    """Up to four dotted numbers. Trailing zeros do not count: `17` equals `17.0`."""
+
+
+class VersionComparisonInput(TypedDict, total=False):
+    operator: Required[Literal["lt", "gte", "equals"]]
+    """`lt`: older than `version`; `gte`: this version or newer; `equals`: this one."""
+    version: Required[str]
+    """Up to four dotted numbers. Trailing zeros do not count: `17` equals `17.0`."""
 
 
 @final
@@ -4509,13 +5012,14 @@ class VideoBlock(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRules]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     alt: NotRequired[str]
     text: NotRequired[str]
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
 
 
 @final
@@ -4528,13 +5032,14 @@ class VideoBlockInput(TypedDict, total=False):
     visibleIf: NotRequired[SegmentRulesInput]
     """Show the block only to contacts these segment rules match, checked as each message is rendered. Omit to show it to everyone."""
     visibleIfPresent: NotRequired[str]
-    """Show the block only when this value is present (not missing, empty or false), such as `data.vat` for a VAT row; checked as each message is rendered."""
+    """Show the block only when this value is present, such as `data.vat`."""
     showOn: NotRequired[Literal["mobile", "desktop"]]
-    """Show the block only on phones (screens up to 620px) or only on wider screens. Clients that ignore screen size show the desktop version, and so does plain text. Omit to show it everywhere."""
+    """Show the block only on phones or only on wider screens. Omit to show it everywhere."""
     src: NotRequired[str]
     alt: NotRequired[str]
     text: NotRequired[str]
     href: NotRequired[str]
+    """Where it links: an `https:`, `http:`, `mailto:` or `tel:` address, or a merge tag."""
 
 
 class Workspace(TypedDict, total=False):
@@ -4546,6 +5051,8 @@ class Workspace(TypedDict, total=False):
     """Two-letter ISO 3166-1 country code."""
     timezone: Required[str]
     """IANA timezone; decides local-time sends and report days."""
+    currency: Required[str]
+    """ISO 4217; the currency its revenue totals convert into."""
     status: Required[Literal["active", "suspended", "deleting"]]
     """`suspended` refuses every send in the workspace until it is resumed; `deleting` refuses them too, and the workspace is purged unless the deletion is cancelled."""
     suspendedAt: Required[Optional[str]]
@@ -4554,4 +5061,10 @@ class Workspace(TypedDict, total=False):
     """When deletion was asked for; null if not."""
     deletesAt: Required[Optional[str]]
     """When the workspace and everything in it is deleted for good, unless the deletion is cancelled before; null if no deletion is pending."""
+    website: Required[Optional[str]]
+    """The business's website."""
+    mailKind: Required[Optional[Literal["marketing", "transactional", "both"]]]
+    """What the workspace sends."""
+    contactOptIn: Required[Optional[str]]
+    """How its contacts agreed to hear from it: a signup form, checkout, an app."""
     createdAt: Required[str]

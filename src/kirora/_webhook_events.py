@@ -14,6 +14,7 @@ WEBHOOK_EVENTS: Tuple[str, ...] = (
     "message.complained",
     "message.opened",
     "message.clicked",
+    "message.replied",
     "message.failed",
     "message.skipped",
     "message.sent",
